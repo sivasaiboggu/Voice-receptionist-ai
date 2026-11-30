@@ -155,6 +155,19 @@ at `localhost`: a visitor's browser can never reach your machine.
 > created on first connect and SQLite stays the fallback.
 > `docker-compose.yml` also ships an optional Postgres 16 service (`db`).
 
+### Twilio voice webhooks
+
+For an existing Twilio number, set the incoming Voice webhook to
+`POST https://<backend>/voice/incoming` and the number's Voice Call status
+changes callback to `POST https://<backend>/voice/status`. Follow-up speech
+uses the `/voice/gather` action in the returned TwiML.
+
+Set `TWILIO_AUTH_TOKEN` to validate requests. Behind a reverse proxy, the app
+must see the same public scheme and host that Twilio signs. Run a single
+backend worker for the voice webhooks because active call sessions are
+held in that worker's memory. Twilio voice bookings send an SMS confirmation
+when SMS credentials are configured. Practice calls only produce a draft.
+
 ### Local production check
 
 ```bash

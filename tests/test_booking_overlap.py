@@ -286,3 +286,19 @@ def test_agent_does_not_promise_slot_inside_booking():
     assert "is available" not in reply
     assert "next available times are:" in reply
     assert ag.pending_slot is None
+
+
+def test_both_booking_offers_skip_closing_slot_for_cleaning(monkeypatch):
+    day = _next_weekday()
+    current = booking.parse_slot(_slot(day, "19:00"))
+    monkeypatch.setattr(booking, "now_clinic", lambda: current)
+    expected = booking.available_slots(service="Teeth cleaning", limit=5)
+    closing_slot = _slot(day, "19:30")
+    assert closing_slot in booking.available_slots(limit=5)
+
+    ag = va.VoiceAgent(caller="+919999900100")
+    ag.handle("Book a teeth cleaning")
+    assert ag.offered_slots == expected
+    ag.handle(closing_slot)
+    assert ag.offered_slots == expected
+    assert closing_slot not in ag.offered_slots

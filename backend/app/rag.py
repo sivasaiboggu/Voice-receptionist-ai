@@ -173,6 +173,4 @@ def answer(query):
             "sources": [],
             "in_kb": False,
         }
-    hits = retrieve(query)
-    sources = [best[1]] + [h["source"] for h in hits if h["source"] != best[1]]
-    return {"answer": best[2], "sources": sources, "in_kb": True}
+    return {"answer": best[2], "sources": [best[1]], "in_kb": True}

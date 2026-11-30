@@ -163,3 +163,38 @@ def test_handoff_with_a_time_interrupts_pending_booking():
     reply = ag.handle(f"I am in terrible pain, can I come in at {slot}?")
     assert ag.state == "escalate" and ag.outcome == "escalated-emergency", reply
     assert ag.offered_slots == []
+
+
+@pytest.mark.parametrize("utterance", ["Where is the clinic", "I have arrived", "Just checking", "Asha... Rao"])
+def test_name_prompt_rejects_sentences_and_malformed_names(utterance):
+    ag = _offered_agent()
+    ag.handle(ag.offered_slots[0])
+    ag.handle(utterance)
+    assert booking.list_appointments() == []
+
+
+def test_name_prompt_accepts_accents_apostrophes_hyphens_and_initials():
+    ag = _offered_agent()
+    ag.handle(ag.offered_slots[0])
+    assert "Booked:" in ag.handle("My name is É. D’Souza-Rao")
+    assert booking.list_appointments()[0]["patient_name"] == "É. D’Souza-Rao"
+
+
+@pytest.mark.parametrize(
+    ("utterance", "state"),
+    [
+        ("Please cancel my appointment", "cancel"),
+        ("I am in terrible pain", "escalate"),
+        ("Can I speak to a staff member?", "escalate"),
+    ],
+)
+def test_priority_intents_interrupt_pending_message(utterance, state):
+    from backend.app.db import db
+
+    ag = va.VoiceAgent(caller="+12025550106")
+    ag.handle("Can I leave a message?")
+    assert ag.state == "message"
+    ag.handle(utterance)
+    assert ag.state == state
+    with db() as conn:
+        assert conn.execute("SELECT COUNT(*) AS total FROM messages").fetchone()["total"] == 0

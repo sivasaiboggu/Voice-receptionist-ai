@@ -1,9 +1,7 @@
 """Twilio Voice wiring (optional — demo mode needs no Twilio account).
 
-Real call flow:
-  Twilio number -> POST /voice/incoming -> TwiML <Gather> (speech)
-  -> POST /voice/gather (speech result) -> agent.handle() -> TwiML <Say>
-  -> booking / escalation as in agent.py
+Real calls start at /voice/incoming, continue through /voice/gather,
+and finish when Twilio posts the terminal call status to /voice/status.
 
 STT: Twilio <Gather input="speech">. TTS: Twilio <Say> (Polly voice).
 SMS/WhatsApp confirmation: Twilio sandbox (free) or Meta WhatsApp Cloud API.

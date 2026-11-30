@@ -160,7 +160,7 @@ def test_slots_endpoint_service_filter(client):
     slot = f"{day.isoformat()} 13:00"
     assert slot in client.get("/slots?service=General%20checkup&limit=100").json()["available"]
     assert slot not in client.get("/slots?service=Root%20canal%20treatment&limit=100").json()["available"]
-    assert client.get("/slots?service=Brain%20surgery").json()["available"] == []
+    assert client.get("/slots?service=Brain%20surgery").status_code == 422
 
 
 def test_health_reports_timezone(client):
