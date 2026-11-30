@@ -20,7 +20,7 @@ function DocumentTitle() {
 }
 
 function NotFound() {
-  return <PageHeading title="Page not found" description="Check the address or go back to the front desk."><ActionLink to="/">Back to Overview</ActionLink></PageHeading>
+  return <PageHeading title="Page not found" description="Check the address or go back to the front desk."><ActionLink to="/">Return to the front desk</ActionLink></PageHeading>
 }
 
 export default function App() {

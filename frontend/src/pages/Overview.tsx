@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarDays, Headphones } from 'lucide-react'
+import { CalendarDays, ChevronRight, Headphones } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, type Appt, type Call, type Stats } from '../lib/api'
-import { callDate, clockTime, dateKey, formatDate, recordLabel, tzAbbreviation } from '../lib/utils'
-import { ActionLink, EmptyState, LoadError, LoadingRows, PageHeading, SectionHeading } from '../components/Desk'
+import { callDate, clockTime, dateKey, formatDate, formatNumber, recordLabel, tzAbbreviation } from '../lib/utils'
+import { EmptyState, LoadError, LoadingRows, PageHeading, SectionHeading } from '../components/Desk'
 import { useDesk } from '../components/Layout'
 import { Badge } from '../components/ui/badge'
 
@@ -27,7 +27,7 @@ function Distribution({ calls, field }: { calls: Call[]; field: 'outcome' | 'sen
         const color = label === 'negative' || label.startsWith('escalated') ? 'danger' : label === 'positive' ? 'success' : 'chart'
         return (
           <li key={label}>
-            <div><span>{recordLabel(label)}</span><span className="data-text">{count}</span></div>
+            <div><span>{recordLabel(label)}</span><span className="data-text">{formatNumber(count)}</span></div>
             <div className="chart-track" aria-hidden="true"><span style={{ '--chart-value': count / calls.length, backgroundColor: `var(--${color})` } as React.CSSProperties} /></div>
           </li>
         )
@@ -51,8 +51,8 @@ export default function Overview() {
   }, [attempt])
 
   const heading = (
-    <PageHeading title="Front desk" description="Today’s schedule and the calls that came in.">
-      <Link className="desk-button button-default" to="/live"><Headphones size={17} aria-hidden="true" />Simulate a call</Link>
+    <PageHeading title="Front desk" description="Review today’s appointments and recent calls.">
+      <Link className="desk-button button-default" to="/live"><Headphones size={17} aria-hidden="true" />Run a practice call</Link>
     </PageHeading>
   )
 
@@ -69,8 +69,8 @@ export default function Overview() {
   const chartNote = calls.length ? `Latest ${calls.length} call${calls.length === 1 ? '' : 's'}` : undefined
   const figures = [
     { label: 'Appointments', value: stats.appointments_booked, note: 'Currently booked' },
-    { label: 'Handoffs', value: stats.escalations, note: 'Sent to the clinic' },
-    { label: 'Messages waiting', value: stats.unhandled_messages, note: 'Awaiting a callback' },
+    { label: 'Escalations', value: stats.escalations, note: 'Handed off to the clinic' },
+    { label: 'Messages to return', value: stats.unhandled_messages, note: 'Awaiting a callback' },
   ]
 
   return (
@@ -79,20 +79,20 @@ export default function Overview() {
       <div className="overview-lead">
         <section className="desk-plate" aria-labelledby="calls-today">
           <h2 id="calls-today"><span className="desk-lamp" aria-hidden="true" />Calls answered today</h2>
-          <strong className="desk-total">{stats.calls_today}</strong>
-          <Link to="/calls">{stats.calls_answered} calls in all<ArrowRight size={16} aria-hidden="true" /></Link>
+          <strong className="desk-total">{formatNumber(stats.calls_today)}</strong>
+          <Link to="/calls">View all calls <span className="data-text">({formatNumber(stats.calls_answered)})</span></Link>
         </section>
         <section className="overview-figures desk-sheet" aria-labelledby="desk-totals">
-          <h2 id="desk-totals">At a glance</h2>
+          <h2 id="desk-totals">Activity totals</h2>
           <dl>{figures.map(({ label, value, note }) => (
-            <div key={label} className="support-figure"><dt>{label}</dt><dd className="figure-value">{value}</dd><dd className="muted">{note}</dd></div>
+            <div key={label} className="support-figure"><dt>{label}</dt><dd className="figure-value">{formatNumber(value)}</dd><dd className="muted">{note}</dd></div>
           ))}</dl>
         </section>
       </div>
 
       <div className="overview-grid">
         <section className="ruled-section schedule-section">
-          <SectionHeading title="Today’s appointments" note={`${todayAppointments.length} booked${zone ? ` · ${tzAbbreviation(zone)}` : ''}`}>
+          <SectionHeading title="Today’s appointments" note={`${formatNumber(todayAppointments.length)} booked${zone ? ` (${tzAbbreviation(zone)})` : ''}`}>
             <Link className="action-link" to="/appointments"><CalendarDays size={17} aria-hidden="true" />View schedule</Link>
           </SectionHeading>
           {todayAppointments.length ? (
@@ -108,15 +108,8 @@ export default function Overview() {
           ) : <EmptyState title="Nothing booked today" description="New bookings for today will appear here." />}
         </section>
 
-        <section className="ruled-section outcome-section">
-          <SectionHeading title="Call outcomes" note={chartNote} />
-          <Distribution calls={calls} field="outcome" />
-        </section>
-
-        <section className="ruled-section">
-          <SectionHeading title="Recent calls">
-            <ActionLink to="/calls">All calls</ActionLink>
-          </SectionHeading>
+        <section className="ruled-section recent-section">
+          <SectionHeading title="Recent calls" />
           {calls.length ? (
             <ul className="register">
               {calls.slice(0, 5).map((call) => {
@@ -130,13 +123,18 @@ export default function Overview() {
                         {call.urgency && <Badge tone={call.urgency === 'high' ? 'danger' : call.urgency === 'medium' ? 'warning' : 'default'}>{recordLabel(call.urgency)} urgency</Badge>}
                         <span className={!call.escalated ? 'muted' : 'text-danger'}>{call.escalated ? 'Escalated' : recordLabel(call.outcome)}</span>
                       </span>
-                      <ArrowRight size={16} className="row-arrow" aria-hidden="true" />
+                      <ChevronRight size={16} className="row-arrow" aria-hidden="true" />
                     </Link>
                   </li>
                 )
               })}
             </ul>
-          ) : <EmptyState title="No calls logged yet" description="Run a scenario to see a call and its transcript here."><ActionLink to="/live">Run a demo call</ActionLink></EmptyState>}
+          ) : <EmptyState title="No calls logged yet" description="Completed calls and their transcripts appear here." />}
+        </section>
+
+        <section className="ruled-section outcome-section">
+          <SectionHeading title="Call outcomes" note={chartNote} />
+          <Distribution calls={calls} field="outcome" />
         </section>
 
         <section className="ruled-section sentiment-section">

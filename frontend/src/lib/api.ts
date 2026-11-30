@@ -1,11 +1,8 @@
-// Backend base URL resolution — order matters:
+// The backend URL resolves in this order:
 // 1. VITE_API_URL when set (blank counts as unset; trailing slashes stripped).
 // 2. Local dev: the backend on http://localhost:8001.
-// 3. Production with no VITE_API_URL: deliberately NOT localhost — a
-//    browser on another machine can never reach the developer's
-//    localhost, and silently calling it would look like a backend
-//    outage. Requests fail fast with a configuration error instead
-//    (see request()), telling the deployer to set VITE_API_URL.
+// 3. Production with no VITE_API_URL: requests report a configuration error.
+//    A visitor’s browser cannot reach the developer’s localhost.
 const rawApiUrl = import.meta.env.VITE_API_URL?.trim()
 export const API: string = rawApiUrl
   ? rawApiUrl.replace(/\/+$/, '')
@@ -34,7 +31,7 @@ export class ApiError extends Error {
 
 function configError(): Error {
   return new Error(
-    'API URL is not configured — set VITE_API_URL in the deployment environment to the backend URL, ' +
+    'Set VITE_API_URL to the backend URL in your deployment environment, ' +
     'e.g. https://voice-receptionist-api.onrender.com (no trailing slash), then redeploy the frontend.',
   )
 }
@@ -58,16 +55,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     if (body === null) {
       throw new Error(
-        `API at ${API || 'this site'} returned a non-JSON response — check VITE_API_URL points at the backend, not the frontend.`,
+        `API at ${API || 'this site'} returned a response the dashboard could not read. Set VITE_API_URL to the backend URL.`,
       )
     }
     return body as T
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') {
-      throw new Error(`API at ${API} timed out — is the backend running?`)
+      throw new Error(`API at ${API} timed out. Check that the backend is running and try again.`)
     }
     if (e instanceof TypeError) {
-      throw new Error(`Could not reach the API at ${API} — is the backend running and is CORS allowing this origin?`)
+      throw new Error(`Could not reach the API at ${API}. Check that the backend is running and allows requests from this site.`)
     }
     throw e
   } finally {

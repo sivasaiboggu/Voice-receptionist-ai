@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CalendarDays, CalendarPlus, List } from 'lucide-react'
 import { ActionLink, EmptyState, LoadError, LoadingRows, PageHeading, SectionHeading } from '../components/Desk'
 import { useDesk } from '../components/Layout'
@@ -7,7 +8,7 @@ import { Button } from '../components/ui/button'
 import { Toasts } from '../components/ui/toast'
 import { api, type Appt } from '../lib/api'
 import { useToast } from '../lib/useToast'
-import { dateKey, formatDate, recordLabel, tzAbbreviation } from '../lib/utils'
+import { dateKey, formatDate, formatNumber, recordLabel, tzAbbreviation } from '../lib/utils'
 
 type StatusFilter = 'all' | 'booked' | 'cancelled'
 const BookingDialog = lazy(() => import('../components/BookingDialog'))
@@ -43,9 +44,22 @@ export default function Appointments() {
   const focusAfterConfirmation = useRef<HTMLElement | null>(null)
   const bookingButton = useRef<HTMLButtonElement>(null)
   const [booking, setBooking] = useState(false)
-  const [view, setView] = useState<'list' | 'calendar'>('calendar')
-  const [selectedDay, setSelectedDay] = useState<string | null>(null)
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'list' ? 'list' : 'calendar'
+  const selectedDay = params.get('day')
+  const statusParam = params.get('status')
+  const status: StatusFilter = statusParam === 'booked' || statusParam === 'cancelled' ? statusParam : 'all'
+
+  function updateView(changes: Record<string, string | null>) {
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === null) next.delete(key)
+        else next.set(key, value)
+      }
+      return next
+    })
+  }
 
   useEffect(() => {
     let current = true
@@ -87,14 +101,14 @@ export default function Appointments() {
         {rows.map((appointment) => (
           <li key={appointment.id} className="register-row booking-row" tabIndex={-1}>
             <time className="register-mark data-text" dateTime={appointment.slot.replace(' ', 'T')}>{appointment.slot.slice(11, 16)}</time>
-            <div><strong>{appointment.patient_name}</strong><p className="muted">{appointment.service}{appointment.phone ? ` · ${appointment.phone}` : ''}</p></div>
+            <div><strong>{appointment.patient_name}</strong><p className="muted">{appointment.service}{appointment.phone && <span className="appointment-contact">{appointment.phone}</span>}</p></div>
             <div className="booking-actions">
               <Badge tone={appointment.status === 'booked' ? 'success' : 'default'}>{recordLabel(appointment.status)}</Badge>
               {appointment.status === 'booked' && (confirming === appointment.id ? (
                 <div className="cancel-confirmation" role="group" aria-label={`Cancel ${appointment.patient_name}’s appointment?`}>
                   <span>Cancel this appointment?</span>
-                  <Button size="sm" variant="destructive" onClick={() => void cancel(appointment)} disabled={busy}>Yes, cancel</Button>
-                  <Button ref={keepButton} size="sm" variant="outline" onClick={() => setConfirming(null)} disabled={busy}>Keep it</Button>
+                  <Button size="sm" variant="destructive" onClick={() => void cancel(appointment)} disabled={busy}>Cancel appointment</Button>
+                  <Button ref={keepButton} size="sm" variant="outline" onClick={() => setConfirming(null)} disabled={busy}>Keep appointment</Button>
                 </div>
               ) : <Button size="sm" variant="outline" disabled={busy} onClick={(event) => {
                 focusAfterConfirmation.current = event.currentTarget.closest('li')
@@ -113,7 +127,7 @@ export default function Appointments() {
   }
 
   const heading = (
-    <PageHeading title="Appointments" description="See what’s booked and find an open time at the clinic.">
+    <PageHeading title="Appointments" description="Review clinic appointments and book an open time.">
       <Button ref={bookingButton} disabled={!appointments} onClick={() => setBooking(true)}><CalendarPlus size={17} aria-hidden="true" />Book appointment</Button>
     </PageHeading>
   )
@@ -134,19 +148,17 @@ export default function Appointments() {
       {heading}
       {booking && <Suspense fallback={<p className="muted" role="status">Opening booking…</p>}><BookingDialog today={today} onClose={closeBooking} onBooked={(day) => {
         closeBooking()
-        setStatus('all')
-        setSelectedDay(day)
-        setView('calendar')
+        updateView({ day, status: null, view: null })
         setAttempt((value) => value + 1)
         push({ title: 'Appointment booked', kind: 'success' })
       }} /></Suspense>}
       <div className="appointment-toolbar">
         <div className="appointment-views" role="group" aria-label="Appointments view">
-          <Button variant={view === 'list' ? 'default' : 'outline'} onClick={() => setView('list')} aria-pressed={view === 'list'}><List size={16} aria-hidden="true" />List</Button>
-          <Button variant={view === 'calendar' ? 'default' : 'outline'} onClick={() => setView('calendar')} aria-pressed={view === 'calendar'}><CalendarDays size={16} aria-hidden="true" />Calendar</Button>
+          <Button variant={view === 'list' ? 'default' : 'outline'} onClick={() => updateView({ view: 'list' })} aria-pressed={view === 'list'}><List size={16} aria-hidden="true" />List</Button>
+          <Button variant={view === 'calendar' ? 'default' : 'outline'} onClick={() => updateView({ view: null })} aria-pressed={view === 'calendar'}><CalendarDays size={16} aria-hidden="true" />Calendar</Button>
         </div>
         {view === 'list' && <div><label htmlFor="appointment-status" className="field-label">Status</label>
-          <select id="appointment-status" ref={statusFilter} value={status} onChange={(event) => setStatus(event.target.value as StatusFilter)}>
+          <select id="appointment-status" ref={statusFilter} value={status} onChange={(event) => updateView({ status: event.target.value === 'all' ? null : event.target.value })}>
             <option value="all">All statuses</option><option value="booked">Booked</option><option value="cancelled">Cancelled</option>
           </select>
         </div>}
@@ -155,12 +167,12 @@ export default function Appointments() {
       <p className="appointments-zone muted">{zone ? `Times in ${tzAbbreviation(zone)}` : 'Clinic local time'}</p>
 
       {!appointments.length && view === 'list' ? (
-        <EmptyState title="No appointments yet" description="Book an appointment here or run a practice call."><ActionLink to="/live">Run a demo call</ActionLink></EmptyState>
+        <EmptyState title="No appointments yet" description="New bookings appear here."><ActionLink to="/live">Run a practice call</ActionLink></EmptyState>
       ) : view === 'list' ? (
         <div className="booking-groups">
           {listGroups.size ? [...listGroups.entries()].map(([key, rows]) => (
             <section key={key} className="ruled-section"><SectionHeading title={key === today ? 'Today' : dateLabel(key, dateOptions)} note={key === today ? dateLabel(key, dateOptions) : undefined} />{appointmentRows(rows)}</section>
-          )) : <EmptyState title={`No ${status} appointments`} description="Choose a different status to see more bookings."><Button variant="outline" onClick={() => setStatus('all')}>Show all</Button></EmptyState>}
+          )) : <EmptyState title={`No ${status} appointments`} description="Choose a different status to see more bookings."><Button variant="outline" onClick={() => updateView({ status: null })}>Show all</Button></EmptyState>}
         </div>
       ) : (
         <section className="ruled-section">
@@ -169,17 +181,17 @@ export default function Appointments() {
             {days.map((day) => {
               const rows = calendarGroups.get(day) ?? []
               return (
-                <button key={day} type="button" aria-pressed={openDay === day} onClick={() => setSelectedDay(day)}>
+                <button key={day} type="button" aria-pressed={openDay === day} onClick={() => updateView({ day })}>
                   <span className="muted">{day === today ? 'Today' : dateLabel(day, { weekday: 'short' })}</span>
                   <time dateTime={day}>{dateLabel(day, { day: 'numeric', month: 'short' })}</time>
-                  <span className="calendar-count">{rows.filter((appointment) => appointment.status === 'booked').length} booked</span>
+                  <span className="calendar-count">{formatNumber(rows.filter((appointment) => appointment.status === 'booked').length)} booked</span>
                 </button>
               )
             })}
           </div>
           <section className="selected-day" key={openDay}>
             <SectionHeading title={dateLabel(openDay, dateOptions)} />
-            {calendarGroups.has(openDay) ? appointmentRows(calendarGroups.get(openDay)!) : <EmptyState title="Nothing booked" description="There are no appointments on this day." />}
+            {calendarGroups.has(openDay) ? appointmentRows(calendarGroups.get(openDay)!) : <EmptyState title="No appointments" description="Choose another day or book an open time." />}
           </section>
         </section>
       )}

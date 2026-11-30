@@ -8,7 +8,7 @@ export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
       {toasts.map(({ id, title, desc, kind }) => {
         const Icon = kind === 'success' ? CheckCircle2 : kind === 'error' ? XCircle : Info
         return (
-          <div key={id} className="desk-toast turn-enter">
+          <div key={id} className="desk-toast">
             <Icon size={20} className={`toast-${kind}`} aria-hidden="true" />
             <div role={kind === 'error' ? 'alert' : 'status'}><strong>{title}</strong>{desc && <p className="muted">{desc}</p>}</div>
             <button type="button" onClick={() => onDismiss(id)} aria-label="Dismiss notification"><X size={16} aria-hidden="true" /></button>

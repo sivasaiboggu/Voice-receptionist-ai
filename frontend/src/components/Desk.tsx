@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowUpRight, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from './ui/button'
 
@@ -25,7 +25,7 @@ export function SectionHeading({ title, note, children }: { title: string; note?
 }
 
 export function ActionLink({ to, children }: { to: string; children: ReactNode }) {
-  return <Link to={to} className="action-link">{children}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+  return <Link to={to} className="action-link">{children}</Link>
 }
 
 export function LoadingRows({ label }: { label: string }) {

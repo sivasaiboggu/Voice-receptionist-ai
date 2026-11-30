@@ -7,7 +7,7 @@ import { Button } from './ui/button'
 
 const bookingFields = z.object({
   name: z.string().check(z.trim(), z.minLength(1, 'Enter the patient’s name.'), z.maxLength(100, 'Use 100 characters or fewer.')),
-  phone: z.string().check(z.trim(), z.regex(/^\+?[0-9][0-9\s-]{6,18}$/, 'Enter a valid phone number.')),
+  phone: z.string().check(z.trim(), z.regex(/^\+?[0-9][0-9\s-]{6,18}$/, 'Enter a phone number using digits, spaces or hyphens. You can start with +.')),
 })
 
 type Field = 'name' | 'phone' | 'slot'
@@ -108,27 +108,28 @@ export default function BookingDialog({ today, onClose, onBooked }: {
   return (
     <dialog ref={dialog} className="booking-dialog" aria-labelledby="booking-title" onCancel={(event) => { event.preventDefault(); if (!saving.current) onClose() }}>
       <header className="dialog-heading">
-        <div><h2 id="booking-title">Book an appointment</h2><p>Choose a service and an open time at the clinic.</p></div>
+        <div><h2 id="booking-title">Book an appointment</h2><p>Choose a service and a time, then enter the patient’s details.</p></div>
         <Button size="sm" variant="ghost" disabled={busy} onClick={onClose} aria-label="Close booking"><X size={20} aria-hidden="true" /></Button>
       </header>
       <form ref={form} className="booking-form" onSubmit={(event) => void book(event)} noValidate>
         <div className="booking-fields">
           <label><span className="field-label">Service</span>
-            <select value={service} onChange={(event) => { resetSlots(); setService(event.target.value) }} disabled={!services || busy}>
-              <option value="">{services ? 'Choose a service' : serviceError ? 'Services unavailable' : 'Loading services…'}</option>
-              {services?.map((item) => <option key={item.name} value={item.name}>{item.name} · {item.minutes} min</option>)}
+            <select aria-describedby={serviceError ? 'booking-service-error' : undefined} value={service} onChange={(event) => { resetSlots(); setService(event.target.value) }} disabled={!services?.length || busy}>
+              <option value="">{services ? (services.length ? 'Choose a service' : 'No services available') : serviceError ? 'Services unavailable' : 'Loading services…'}</option>
+              {services?.map((item) => <option key={item.name} value={item.name}>{item.name} ({item.minutes} min)</option>)}
             </select>
           </label>
           <label><span className="field-label">Day</span>
             <select value={day} onChange={(event) => { resetSlots(); setDay(event.target.value) }} disabled={busy}>
-              {days.map(({ value, label }) => <option key={value} value={value}>{value === today ? 'Today · ' : ''}{label}</option>)}
+              {days.map(({ value, label }) => <option key={value} value={value}>{value === today ? 'Today, ' : ''}{label}</option>)}
             </select>
           </label>
         </div>
-        {serviceError && <div><p className="field-error" role="alert">{serviceError}</p><Button size="sm" variant="outline" onClick={() => { setServiceError(''); setServiceAttempt((value) => value + 1) }}>Reload services</Button></div>}
-        {selectedService && <p className="muted">{selectedService.minutes} minutes · {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(selectedService.price)}</p>}
+        {services?.length === 0 && <p className="muted" role="status">No services are available to book.</p>}
+        {serviceError && <div><p className="field-error" role="alert" id="booking-service-error">{serviceError}</p><Button size="sm" variant="outline" onClick={() => { setServiceError(''); setServiceAttempt((value) => value + 1) }}>Reload services</Button></div>}
+        {selectedService && <p className="muted">{selectedService.minutes} minutes, {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(selectedService.price)}</p>}
         {service && <fieldset className="booking-time-options" disabled={busy}>
-          <legend className="field-label">Available times {availability && <span className="muted">· {tzAbbreviation(availability.timezone)}</span>}</legend>
+          <legend className="field-label">Available times {availability && <span className="muted">({tzAbbreviation(availability.timezone)})</span>}</legend>
           {availability ? (
             availability.available.length ? <div className="slot-grid">{availability.available.map((time) => (
               <label key={time}><input type="radio" name="slot" checked={slot === time} onChange={() => { setSlot(time); setErrors((value) => ({ ...value, slot: undefined })) }} aria-describedby={errors.slot ? 'booking-slot-error' : undefined} /><span className="data-text">{time.slice(11, 16)}</span></label>
@@ -138,15 +139,15 @@ export default function BookingDialog({ today, onClose, onBooked }: {
         </fieldset>}
         <div className="booking-fields">
           <label><span className="field-label">Patient name</span><input name="name" autoComplete="off" maxLength={100} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'booking-name-error' : undefined} disabled={busy} />
-            {errors.name && <span className="field-error" id="booking-name-error">{errors.name}</span>}
+            {errors.name && <span className="field-error" id="booking-name-error" role="alert">{errors.name}</span>}
           </label>
           <label><span className="field-label">Phone number</span><input type="tel" name="phone" autoComplete="off" maxLength={20} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'booking-phone-error' : undefined} disabled={busy} />
-            {errors.phone && <span className="field-error" id="booking-phone-error">{errors.phone}</span>}
+            {errors.phone && <span className="field-error" id="booking-phone-error" role="alert">{errors.phone}</span>}
           </label>
         </div>
         {saveError && <p className="field-error" role="alert">{saveError}</p>}
         <footer className="dialog-actions">
-          <Button variant="outline" onClick={onClose} disabled={busy}>Back</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
           <Button type="submit" disabled={!availability?.available.length || busy}><CalendarPlus size={17} aria-hidden="true" />{busy ? 'Booking…' : 'Confirm booking'}</Button>
         </footer>
       </form>

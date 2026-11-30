@@ -13,13 +13,30 @@ export function parseTranscript(transcript: string): Turn[] {
   return turns
 }
 
-export function Transcript({ turns, animate = false }: { turns: Turn[]; animate?: boolean }) {
+function TurnText({ speaker, text }: Turn) {
+  // The API embeds source filenames in the receptionist’s reply.
+  const citation = speaker === 'Agent' ? /\(Source: [\w.-]+\.md(?:, [\w.-]+\.md)*\)/.exec(text) : null
+  if (!citation) return <p className="reading">{text}</p>
+
+  return (
+    <p className="reading">
+      {text.slice(0, citation.index)}
+      <span className="citation">{citation[0]}</span>
+      {text.slice(citation.index + citation[0].length)}
+    </p>
+  )
+}
+
+export function Transcript({ turns }: { turns: Turn[] }) {
   return (
     <ol className="transcript">
       {turns.map(({ speaker, text, intent }, index) => (
-        <li key={index} className={`transcript-turn${speaker === 'Caller' ? ' caller-turn' : ''}${animate ? ' turn-enter' : ''}`}>
+        <li key={index} className={`transcript-turn${speaker === 'Caller' ? ' caller-turn' : ''}`}>
           <strong className="speaker">{speaker}</strong>
-          <div>{intent && <div className="muted transcript-intent">{recordLabel(intent)}</div>}<p className="reading">{text}</p></div>
+          <div>
+            {intent && <div className="muted transcript-intent">{recordLabel(intent)}</div>}
+            <TurnText speaker={speaker} text={text} />
+          </div>
         </li>
       ))}
     </ol>
