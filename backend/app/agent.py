@@ -9,6 +9,7 @@ The state machine itself is dependency-light so tests run anywhere.
 """
 import os
 import re
+from time import monotonic
 
 from . import booking, rag
 from .db import db, init_db
@@ -33,8 +34,6 @@ INTENTS = {
                  "offers", "provide", "what do you do"],
     "emergency": ["pain", "emergency", "urgent", "bleeding", "swelling",
                   "accident", "broken tooth", "hurt", "hurts", "aching"],
-    "human": ["human", "person", "agent", "manager", "real person", "someone",
-              "representative", "staff"],
     "cancel": ["cancel", "cancelled", "cancellation", "reschedule", "postpone",
                "change my appointment", "move my appointment"],
     "message": ["message", "call me back", "callback", "leave a message",
@@ -42,9 +41,10 @@ INTENTS = {
 }
 
 SLOT_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
-NAME_RE = re.compile(r"[A-Za-z][A-Za-z .'\-]{1,60}")
+_NAME_WORD = r"[^\W\d_]+(?:['’.-][^\W\d_]+)*\.?"
+NAME_RE = re.compile(rf"{_NAME_WORD}(?:\s+{_NAME_WORD}){{0,4}}")
 _NAME_INTRO_RE = re.compile(
-    r"(?:my name is|this is|i am|i'm|call me)\s+([A-Za-z][A-Za-z .'\-]{1,60})",
+    rf"(?:^|{SLOT_RE.pattern}\s*,?\s*)(?:my name is|this is|i am|i['’]m|call me)\s+(.+)$",
     re.IGNORECASE,
 )
 
@@ -68,11 +68,9 @@ def extract_name(text):
         return None
     if classify_intent(t) not in ("faq", "cancel"):
         return None
-    m = _NAME_INTRO_RE.search(t)
-    if m:
-        name = m.group(1).strip().rstrip(".")
-        return name if _looks_like_name(name) else None
-    return t if _looks_like_name(t) else None
+    match = _NAME_INTRO_RE.search(t)
+    name = (match.group(1) if match else t).strip().rstrip(".")
+    return name if _looks_like_name(name) else None
 
 
 # Bare acknowledgements are never a name, however they arrive.
@@ -87,12 +85,23 @@ _NOT_A_NAME = {
 }
 
 
+_SENTENCE_WORDS = {
+    "what", "where", "when", "why", "which", "who", "how", "whose", "whom",
+    "i", "i'm", "i'd", "you", "your", "we", "they", "my", "me",
+    "it", "its", "this", "that", "these", "there", "the", "is", "are",
+    "am", "was", "were", "do", "does", "did", "can", "could", "would",
+    "will", "should", "please", "tell", "need", "want", "have", "hello",
+    "hi", "thank", "thanks", "actually", "just", "not", "right",
+}
+
+
 def _looks_like_name(name):
-    """A candidate name: the NAME_RE shape, and its first word is not
-    a state or acknowledgement."""
-    if not name or not NAME_RE.fullmatch(name):
+    if len(name) > 60 or not NAME_RE.fullmatch(name):
         return False
-    return name.strip().split()[0].lower() not in _NOT_A_NAME
+    words = [word.rstrip(".").casefold().replace("’", "'") for word in name.split()]
+    return words[0] not in _NOT_A_NAME and not any(
+        word in _SENTENCE_WORDS or word in _ACKNOWLEDGEMENTS for word in words
+    )
 
 
 def _has_keyword(text, keyword):
@@ -120,16 +129,33 @@ def _mentions_service(text):
     )
 
 
+_EMERGENCY_TERMS = "|".join(map(re.escape, INTENTS["emergency"]))
+_EMERGENCY_RE = re.compile(rf"\b(?:{_EMERGENCY_TERMS})\b")
+_NEGATED_EMERGENCY_RE = re.compile(
+    rf"\b(?:no|not|never|without|(?:don|doesn|didn|isn|aren|wasn|weren)['’]t)"
+    rf"(?:\s+(?:have|having|feel|feeling|in|an?|any|longer|really|much|"
+    rf"severe|bad|terrible|currently|experiencing))*\s+(?:{_EMERGENCY_TERMS})\b"
+    rf"(?:\s*(?:,|and\b|or\b|nor\b)\s*(?:{_EMERGENCY_TERMS})\b)*"
+)
+_HUMAN_REQUEST_RE = re.compile(
+    r"\b(?:speak|talk|connect|transfer|put)\s+(?:(?:me|through)\s+)*"
+    r"(?:to|with)\s+(?:(?:a|an|the|your|real|live|member of)\s+)*"
+    r"(?:human|person|agent|manager|representative|staff|team|someone)\b"
+    r"|\b(?:need|want|i'd like|i would like)\s+(?:a\s+)?(?:real\s+)?human\b"
+    r"|^\s*(?:human|real person|representative)(?:\s+please)?[.!?]*\s*$"
+)
+
+
 def classify_intent(text):
     """Classify one caller turn. Never raises on odd input."""
     if not text or not str(text).strip():
         return "unknown"
     t = str(text).lower()
-    if any(_has_keyword(t, w) for w in INTENTS["emergency"]):
+    if _EMERGENCY_RE.search(_NEGATED_EMERGENCY_RE.sub(" ", t)):
         return "emergency"
     if any(_has_keyword(t, w) for w in INTENTS["cancel"]):
         return "cancel"
-    if any(_has_keyword(t, w) for w in INTENTS["human"]):
+    if _HUMAN_REQUEST_RE.search(t):
         return "human"
     # A price question beats a booking: "How much does cleaning cost?"
     # names the service ("cleaning" is a booking keyword) but asks its
@@ -169,11 +195,14 @@ def detect_urgency(text, intent):
     return "low"
 
 
-def summarise(transcript):
-    """One-line summary from the transcript (extractive, no LLM needed)."""
-    lines = [l for l in transcript.splitlines() if l.strip()]
-    intent_line = next((l for l in lines if "Caller:" in l), "")
-    return intent_line.replace("Caller:", "Caller asked:").strip() or "Call handled by the agent."
+_OUTCOME_SUMMARIES = {
+    "booked": "Appointment booked.",
+    "cancelled": "Appointment cancelled.",
+    "message-taken": "Message taken for the clinic.",
+    "escalated-emergency": "Urgent call flagged for the clinic.",
+    "escalated-human-request": "Caller requested a clinic team member.",
+    "answered": "Caller inquiry handled.",
+}
 
 
 def extract_slot(text):
@@ -195,10 +224,11 @@ def extract_service(text):
 class VoiceAgent:
     """One call = one agent instance, with a transcript and a state."""
 
-    def __init__(self, caller="+91 00000 00000", *, practice=False):
+    def __init__(self, caller="+91 00000 00000", *, practice=False, send_confirmation=None):
         self.caller = caller
-        self.practice = practice
         self.started_at = booking.now_utc().isoformat()
+        self._started_clock = monotonic()
+        self._send_confirmation = None if practice else send_confirmation
         self.transcript = []
         self.state = "greet"
         self.intent = None
@@ -321,7 +351,7 @@ class VoiceAgent:
             # Not a cancel turn after all ("book 2026-11-23 10:00" while
             # we were waiting for a time to cancel): fall through to the
             # normal handling below instead of cancelling that slot.
-        if self.state == "message":
+        if self.state == "message" and intent != "cancel":
             self.intent = "message"
             return self.take_message(text)
         if self.pending:
@@ -577,18 +607,29 @@ class VoiceAgent:
         return ok, msg
 
     def book(self, patient_name, service, slot):
-        ok, msg = booking.book(patient_name, self.caller, service, slot, confirmation_expected=not self.practice)
+        confirmation = None
+
+        def draft_confirmation(name, phone, canonical, booked_slot):
+            nonlocal confirmation
+            confirmation = (
+                f"Hi {name}, your {canonical} at {BUSINESS} is confirmed for {booked_slot}. "
+                "Call us if you need to reschedule."
+            )
+            if self._send_confirmation is None:
+                return False
+            return self._send_confirmation(phone, confirmation).get("sent", False)
+
+        ok, msg = booking.book(
+            patient_name, self.caller, service, slot,
+            confirmation_expected=False, confirmation_sender=draft_confirmation,
+        )
         if ok:
             self.outcome = "booked"
             self.state = "confirm"
             self.pending_name = None  # the remembered name is spent
             self.pending_service = None  # and so is the remembered service
             self.pending = None
-            # Draft follow-up SMS (free test path: WhatsApp/Twilio sandbox)
-            self.follow_up_sms = (
-                f"Hi {patient_name}, your {service} at {BUSINESS} is confirmed for {slot}. "
-                "Reply YES to confirm or call us to reschedule."
-            )
+            self.follow_up_sms = confirmation
         else:
             # Never leave a stale confirmation draft from an earlier booking.
             self.follow_up_sms = None
@@ -642,22 +683,24 @@ class VoiceAgent:
 
     def end_call(self):
         transcript = "\n".join(self.transcript)
-        summary = summarise(transcript)
+        duration = int(monotonic() - self._started_clock)
         sentiment, urgency = self._call_signals()
         outcome = self.outcome or "answered"
+        summary = _OUTCOME_SUMMARIES[self.outcome] if self.outcome else "Call ended before a request was resolved."
         with db() as conn:
             row = conn.execute(
-                """INSERT INTO calls (caller, started_at, transcript, summary,
+                """INSERT INTO calls (caller, started_at, duration_seconds, transcript, summary,
                    sentiment, urgency, outcome, escalated)
-                   VALUES (?,?,?,?,?,?,?,?) RETURNING id""",
+                   VALUES (?,?,?,?,?,?,?,?,?) RETURNING id""",
                 (
-                    self.caller, self.started_at, transcript, summary,
+                    self.caller, self.started_at, duration, transcript, summary,
                     sentiment, urgency,
                     outcome, 1 if self.escalated else 0,
                 ),
             ).fetchone()
         return {
             "call_id": row["id"],
+            "duration_seconds": duration,
             "caller": self.caller,
             "outcome": outcome,
             "escalated": self.escalated,

@@ -70,7 +70,6 @@ export default function Overview() {
   const figures = [
     { label: 'Appointments', value: stats.appointments_booked, note: 'Currently booked' },
     { label: 'Escalations', value: stats.escalations, note: 'Handed off to the clinic' },
-    { label: 'Messages to return', value: stats.unhandled_messages, note: 'Awaiting a callback' },
   ]
 
   return (

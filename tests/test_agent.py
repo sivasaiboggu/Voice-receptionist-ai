@@ -272,3 +272,48 @@ def test_twiml_escapes_special_characters():
     xml = twiml_say("Tom & Jerry <3")
     ET.fromstring(xml)  # raises if the XML is malformed
     assert "&amp;" in xml
+
+
+def test_negated_emergency_only_suppresses_the_negated_symptoms():
+    assert va.classify_intent("I have no pain") == "faq"
+    assert va.classify_intent("No pain or bleeding, what is the price?") == "price"
+    assert va.classify_intent("It doesn't hurt") == "faq"
+    assert va.classify_intent("I have no pain, but I am bleeding") == "emergency"
+
+
+def test_human_requests_are_distinguished_from_price_questions_and_agent_mentions():
+    assert va.classify_intent("Can someone tell me the price") == "price"
+    assert va.classify_intent("Can I talk to someone about the price?") == "human"
+    assert va.classify_intent("I spoke to your voice agent") == "faq"
+
+
+def test_rag_cites_only_the_source_of_the_answer_line():
+    query = "How much does a cleaning appointment cost?"
+    assert len(rag.retrieve(query)) > 1
+    result = rag.answer(query)
+    assert result["sources"] == ["pricing.md"]
+    assert result["answer"] in rag.DOCUMENTS["pricing.md"]
+
+
+def test_call_record_keeps_the_start_time_and_summarises_the_final_outcome(monkeypatch):
+    from datetime import datetime, timezone
+
+    from backend.app.db import db
+
+    start = datetime(2026, 11, 30, 5, tzinfo=timezone.utc)
+    monkeypatch.setattr(booking, "now_utc", lambda: start)
+    monkeypatch.setattr(va, "monotonic", lambda: 100)
+    ag = va.VoiceAgent()
+    ag.greet()
+    ag.handle("What are your opening hours?")
+    ag.handle("I am bleeding")
+
+    monkeypatch.setattr(va, "monotonic", lambda: 117.9)
+    monkeypatch.setattr(booking, "now_utc", lambda: start.replace(minute=1))
+    result = ag.end_call()
+    assert result["summary"] == "Urgent call flagged for the clinic."
+    assert result["duration_seconds"] == 17
+    with db() as conn:
+        row = conn.execute("SELECT started_at, duration_seconds FROM calls WHERE id=?", (result["call_id"],)).fetchone()
+    assert row["started_at"] == start.isoformat()
+    assert row["duration_seconds"] == 17

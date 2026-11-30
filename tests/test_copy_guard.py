@@ -122,3 +122,11 @@ def test_no_breathing_dots():
                 if "animate-ping" in line:
                     hits.append(f"{os.path.relpath(path, ROOT)}:{lineno}")
     assert not hits, "breathing (animate-ping) dots:\n" + "\n".join(hits)
+
+
+def test_unused_prompts_are_removed():
+    from pathlib import Path
+
+    prompts = Path(__file__).resolve().parents[1] / "prompts"
+    assert not (prompts / "agent.md").exists()
+    assert not (prompts / "booking.md").exists()

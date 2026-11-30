@@ -339,7 +339,7 @@ def slot_start_blocked(slot):
         )
 
 
-def book(patient_name, phone, service, slot, *, confirmation_expected=True):
+def book(patient_name, phone, service, slot, *, confirmation_expected=True, confirmation_sender=None):
     """Book a slot. Returns (ok, message). Double-booking is rejected atomically."""
     canonical, slot_dt, error = validate_booking(patient_name, phone, service, slot)
     if error:
@@ -372,6 +372,7 @@ def book(patient_name, phone, service, slot, *, confirmation_expected=True):
         )
         if cur.rowcount == 0:
             return False, f"Sorry, {slot} is already booked. Please pick another time."
+        created_at = now_utc().isoformat()
         try:
             # A cancelled appointment still holds the UNIQUE(slot) row: reuse
             # it for the new booking instead of failing on the constraint.
@@ -379,19 +380,27 @@ def book(patient_name, phone, service, slot, *, confirmation_expected=True):
                 "UPDATE appointments SET patient_name=?, phone=?, service=?, "
                 "created_at=?, status='booked', confirmation_sent=0 "
                 "WHERE slot=? AND status='cancelled'",
-                (patient_name, phone, canonical, now_utc().isoformat(), slot),
+                (patient_name, phone, canonical, created_at, slot),
             )
             if cur.rowcount == 0:
                 conn.execute(
                     "INSERT INTO appointments (patient_name, phone, service, slot, created_at) VALUES (?,?,?,?,?)",
-                    (patient_name, phone, canonical, slot, now_utc().isoformat()),
+                    (patient_name, phone, canonical, slot, created_at),
                 )
         except Exception:
             # UNIQUE(slot) second line of defence: release the slot again.
             conn.execute("UPDATE slots SET available=1 WHERE slot=?", (slot,))
             return False, f"Sorry, {slot} is already booked. Please pick another time."
     message = f"Booked: {canonical} for {patient_name} on {slot} (Rs {SERVICES[canonical]['price']})."
-    if confirmation_expected:
+    if confirmation_sender is not None and confirmation_sender(patient_name, phone, canonical, slot):
+        with db() as conn:
+            conn.execute(
+                "UPDATE appointments SET confirmation_sent=1 WHERE slot=? AND created_at=? "
+                "AND patient_name=? AND phone=? AND service=?",
+                (slot, created_at, patient_name, phone, canonical),
+            )
+        message += f" Confirmation sent to {phone}."
+    elif confirmation_expected:
         message += f" A confirmation will be sent to {phone}."
     return True, message
 

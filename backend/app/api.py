@@ -3,19 +3,20 @@ import os
 import sys
 from datetime import date, datetime, timezone
 from threading import Lock
+from typing import Annotated
 from uuid import UUID
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from fastapi import FastAPI, Form, HTTPException, Query
+from fastapi import Depends, FastAPI, Form, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from backend.app import agent as voice_agent
 from backend.app import booking
 from backend.app.db import db, init_db
-from backend.app.voice.twilio_voice import send_sms, twiml_gather, twiml_say
+from backend.app.voice import twilio_voice
 
 app = FastAPI(title="Voice Receptionist Agent")
 
@@ -56,6 +57,8 @@ init_db()
 booking.seed_slots()
 
 _sessions = {}
+_voice_sessions = {}
+_session_lock = Lock()
 _MAX_SESSIONS = 100
 _simulations = {}
 _finished_simulations = {}
@@ -80,7 +83,9 @@ def _get_session(caller):
     if ag is None:
         ag = voice_agent.VoiceAgent(caller=caller)
         if len(_sessions) >= _MAX_SESSIONS:
-            _end_abandoned(_sessions.pop(next(iter(_sessions))))  # evict the oldest session
+            oldest = next(iter(_sessions))
+            _end_abandoned(_sessions[oldest])
+            del _sessions[oldest]
         _sessions[caller] = ag
     return ag
 
@@ -99,7 +104,7 @@ class BookRequest(BaseModel):
 
 class CancelRequest(BaseModel):
     slot: str = Field(min_length=1, max_length=20)
-    patient_name: str | None = Field(default=None, max_length=100)
+    patient_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     phone: str = "+919573719115"
 
 
@@ -138,23 +143,17 @@ def health():
 
 @app.post("/call/start")
 def call_start(caller: str = "+919573719115"):
-    # Starting a new call for the same number used to silently drop the
-    # previous session — its transcript and outcome were never logged.
-    # End it first (only when the caller actually said something) so the
-    # abandoned call is still in the log.
-    prev = _sessions.pop(caller, None)
-    _end_abandoned(prev)
-    ag = voice_agent.VoiceAgent(caller=caller)
-    if len(_sessions) >= _MAX_SESSIONS:
-        _end_abandoned(_sessions.pop(next(iter(_sessions))))
-    _sessions[caller] = ag
-    return {"reply": ag.greet()}
+    with _session_lock:
+        prev = _sessions.get(caller)
+        _end_abandoned(prev)
+        _sessions.pop(caller, None)
+        return {"reply": _get_session(caller).greet()}
 
 
 @app.post("/call/turn")
 def call_turn(turn: Turn):
-    ag = _get_session(turn.caller)
-    return _turn_reply(ag, turn.text)
+    with _session_lock:
+        return _turn_reply(_get_session(turn.caller), turn.text)
 
 
 def _turn_reply(agent, text):
@@ -209,27 +208,30 @@ def end_simulation(session_id: UUID):
 
 @app.post("/call/book")
 def call_book(req: BookRequest):
-    ag = _get_session(req.phone)
-    ok, msg = ag.book(req.patient_name.strip(), req.service, req.slot.strip())
-    return {"ok": ok, "message": msg, "follow_up_sms": getattr(ag, "follow_up_sms", None)}
+    with _session_lock:
+        ag = _get_session(req.phone)
+        ok, msg = ag.book(req.patient_name.strip(), req.service, req.slot.strip())
+        return {"ok": ok, "message": msg, "follow_up_sms": ag.follow_up_sms}
 
 
 @app.post("/call/cancel")
 def call_cancel(req: CancelRequest):
-    ag = _sessions.get(req.phone)
-    if ag is not None:
-        ok, msg = ag.cancel_booking(req.slot.strip(), patient_name=req.patient_name)
-    else:
-        ok, msg = booking.cancel(req.slot.strip(), patient_name=req.patient_name)
-    return {"ok": ok, "message": msg}
+    with _session_lock:
+        ag = _sessions.get(req.phone)
+        cancel = ag.cancel_booking if ag is not None else booking.cancel
+        ok, msg = cancel(req.slot.strip(), patient_name=req.patient_name)
+        return {"ok": ok, "message": msg}
 
 
 @app.post("/call/end")
 def call_end(caller: str = "+919573719115"):
-    ag = _sessions.pop(caller, None)
-    if not ag:
-        return {"ok": False, "message": "No active call for this caller."}
-    return {"ok": True, **ag.end_call()}
+    with _session_lock:
+        ag = _sessions.get(caller)
+        if ag is None:
+            return {"ok": False, "message": "No active call for this caller."}
+        result = ag.end_call()
+        del _sessions[caller]
+        return {"ok": True, **result}
 
 
 @app.post("/call/demo")
@@ -270,6 +272,8 @@ def slots(service: str | None = Query(default=None), limit: int = Query(default=
     # `service` (optional) filters to slots the whole service fits in —
     # the first free slot overall can be 19:30, which a 45-minute
     # cleaning would run past closing.
+    if service is not None and booking.normalise_service(service) is None:
+        raise HTTPException(status_code=422, detail="Unknown service.")
     return {"available": booking.available_slots(service=service, limit=limit, day=day), "timezone": booking.clinic_tz_name()}
 
 
@@ -318,28 +322,63 @@ def analytics():
     }
 
 
-@app.post("/voice/incoming")
-def voice_incoming():
-    # Twilio expects XML, not the JSON FastAPI returns for plain strings.
-    ag = voice_agent.VoiceAgent()
-    return Response(content=twiml_gather(ag.greet()), media_type="application/xml")
+async def _validate_twilio(request: Request):
+    if not twilio_voice.TWILIO_TOKEN:
+        return
+    from twilio.request_validator import RequestValidator
+
+    signature = request.headers.get("X-Twilio-Signature", "")
+    validator = RequestValidator(twilio_voice.TWILIO_TOKEN)
+    if not validator.validate(str(request.url), await request.form(), signature):
+        raise HTTPException(status_code=403, detail="Invalid Twilio signature.")
 
 
-@app.post("/voice/gather")
-def voice_gather(SpeechResult: str = Form(""), From: str = Form("+919573719115")):
-    # Twilio posts urlencoded FORM data, not query params or JSON: the
-    # plain `SpeechResult: str = ""` signature used to read it from the
-    # query string, so every Twilio turn arrived as "" and the agent
-    # answered "Hello" to every caller line. Form(...) reads the real body.
-    ag = _get_session(From)
-    reply = ag.handle(SpeechResult or "Hello")
-    return Response(content=twiml_say(reply), media_type="application/xml")
+def _voice_xml(content):
+    return Response(content=content, media_type="application/xml")
+
+
+@app.post("/voice/incoming", dependencies=[Depends(_validate_twilio)])
+def voice_incoming(CallSid: str = Form(...), From: str = Form(...)):
+    with _session_lock:
+        if CallSid not in _voice_sessions:
+            if len(_voice_sessions) >= _MAX_SESSIONS:
+                oldest = next(iter(_voice_sessions))
+                _voice_sessions[oldest][0].end_call()
+                del _voice_sessions[oldest]
+            ag = voice_agent.VoiceAgent(caller=From, send_confirmation=twilio_voice.send_sms)
+            _voice_sessions[CallSid] = (ag, ag.greet())
+        return _voice_xml(twilio_voice.twiml_gather(_voice_sessions[CallSid][1]))
+
+
+@app.post("/voice/gather", dependencies=[Depends(_validate_twilio)])
+def voice_gather(CallSid: str = Form(...), SpeechResult: str = Form("")):
+    with _session_lock:
+        session = _voice_sessions.get(CallSid)
+        if session is None:
+            return _voice_xml(twilio_voice.twiml_say("This call has ended. Please call again."))
+        ag = session[0]
+        if not SpeechResult.strip():
+            return _voice_xml(twilio_voice.twiml_say("Sorry, I didn't hear you. Goodbye."))
+        reply = ag.handle(SpeechResult)
+        return _voice_xml(twilio_voice.twiml_say(reply) if ag.escalated else twilio_voice.twiml_gather(reply))
+
+
+@app.post("/voice/status", dependencies=[Depends(_validate_twilio)], status_code=204)
+def voice_status(CallSid: str = Form(...), CallStatus: str = Form(...)):
+    # The phone number's Voice status callback, separate from the Gather action.
+    if CallStatus in {"completed", "busy", "failed", "no-answer", "canceled"}:
+        with _session_lock:
+            session = _voice_sessions.get(CallSid)
+            if session is not None:
+                session[0].end_call()
+                del _voice_sessions[CallSid]
+    return Response(status_code=204)
 
 
 @app.post("/notify/sms")
 def notify_sms(req: SmsRequest):
     # Demo mode returns a draft record; nothing is sent without Twilio keys.
-    return send_sms(req.to, req.body)
+    return twilio_voice.send_sms(req.to, req.body)
 
 
 if __name__ == "__main__":

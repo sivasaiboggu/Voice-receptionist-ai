@@ -91,6 +91,6 @@ export const api = {
   endSimulation: (id: string) => post<EndCallResult>(`/simulation/${id}/end`),
   bookAppointment: (patient_name: string, service: string, slot: string, phone: string) =>
     post<{ ok: boolean; message: string }>('/appointments', { patient_name, service, slot, phone }),
-  cancelAppointment: (slot: string, patient_name?: string) =>
+  cancelAppointment: (slot: string, patient_name: string) =>
     post<{ ok: boolean; message: string }>('/call/cancel', { slot, patient_name }),
 }
