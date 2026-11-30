@@ -13,16 +13,15 @@ export default function Settings() {
   const zone = health?.timezone
   return (
     <>
-      <PageHeading title="Settings" description="Set your display preference and check the clinic connection." />
+      <PageHeading title="Settings" description="Change your theme or check the clinic’s API connection." />
 
       <div className="settings-rows">
         <section className="settings-row">
-          <SectionHeading title="Appearance" note="Choose how the front desk looks in this browser." />
+          <SectionHeading title="Appearance" note="Your theme applies in this browser." />
           <fieldset className="appearance-options">
             <legend className="sr-only">Color theme</legend>
             {appearances.map(({ value, label, icon: Icon }) => (
               <label key={value}>
-                <span className={`theme-preview preview-${value}`} aria-hidden="true"><span /><span /><span /></span>
                 <span className="theme-label"><input type="radio" name="appearance" value={value} checked={theme === value} onChange={() => setTheme(value)} />
                   {label}<Icon size={17} aria-hidden="true" />
                 </span>
@@ -34,13 +33,13 @@ export default function Settings() {
         <section className="settings-row">
           <SectionHeading title="Clinic" note="Appointments use the clinic’s time." />
           <dl className="settings-detail">
-            <div><dt>Clinic</dt><dd>Sunrise Dental Clinic</dd></div>
+            <div><dt>Name</dt><dd>Sunrise Dental Clinic</dd></div>
             <div><dt>Time zone</dt><dd>{zone ? <>{zone} <span className="data-text muted">({tzAbbreviation(zone)})</span></> : 'Unavailable'}</dd></div>
           </dl>
         </section>
 
         <section className="settings-row">
-          <SectionHeading title="Connection" note="Status reported by the receptionist API." />
+          <SectionHeading title="API connection" />
           <div>
             <dl className="settings-detail">
               <div><dt>API status</dt><dd><span role="status"><ConnectionStatus health={connectionError ? null : health} checking={checking} /></span></dd></div>

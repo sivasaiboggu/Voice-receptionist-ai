@@ -8,7 +8,7 @@ import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 
 const nav = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/', label: 'Front desk', icon: LayoutDashboard },
   { to: '/calls', label: 'Calls', icon: Phone },
   { to: '/appointments', label: 'Appointments', icon: CalendarDays },
   { to: '/live', label: 'Live call', icon: Headphones },
@@ -41,7 +41,6 @@ export default function Layout() {
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
-  const [hasNavigated, setHasNavigated] = useState(false)
 
   const checkConnection = useCallback(() => {
     const id = ++request.current
@@ -51,7 +50,7 @@ export default function Layout() {
       .then((value) => {
         if (request.current !== id) return
         setHealth(value)
-        if (!value.ok || value.database !== 'ok') setConnectionError('The API returned an unhealthy database status.')
+        if (!value.ok || value.database !== 'ok') setConnectionError('The API reports a database problem. Check the database connection and try again.')
       })
       .catch((error: Error) => {
         if (request.current !== id) return
@@ -75,7 +74,6 @@ export default function Layout() {
   useLayoutEffect(() => {
     if (pathname === previousPath.current) return
     previousPath.current = pathname
-    setHasNavigated(true)
     window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [pathname])
@@ -101,7 +99,7 @@ export default function Layout() {
         <nav aria-label="Primary" className="desk-nav">
           {nav.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end>
-              <Icon size={17} strokeWidth={1.7} aria-hidden="true" /><span>{label}</span>
+              <Icon size={17} strokeWidth={2} aria-hidden="true" /><span>{label}</span>
             </NavLink>
           ))}
         </nav>
@@ -117,11 +115,11 @@ export default function Layout() {
           {health?.demo_mode && <span className="mobile-demo muted">Demo</span>}
           <Button className="desktop-theme" variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
             {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            <span>{themeTarget === 'dark' ? 'Dark' : 'Light'}</span>
+            <span>{themeTarget === 'dark' ? 'Use dark theme' : 'Use light theme'}</span>
           </Button>
         </header>
         <main className="desk-main" id="main-content" ref={main} tabIndex={-1}>
-          <div key={pathname} className={hasNavigated ? 'desk-view view-arriving' : 'desk-view'}><Outlet context={desk} /></div>
+          <div key={pathname} className="desk-view"><Outlet context={desk} /></div>
         </main>
       </div>
     </div>

@@ -1,4 +1,4 @@
-// Print the WCAG 2.2 contrast matrix for the rendered OKLCH values.
+// Print the WCAG 2.2 contrast matrix for the dashboard color tokens.
 import { readFile } from 'node:fs/promises'
 
 const tokens = JSON.parse(await readFile(new URL('../frontend/src/tokens.json', import.meta.url), 'utf8'))
@@ -32,25 +32,17 @@ const pairs = [
   ['Call console signal', 'desk-accent', 'plate', 3],
 ]
 
-function luminance(color) {
-  const [lightness, chroma, degrees] = color.slice(6, -1).split(' ').map(Number)
-  const radians = degrees * Math.PI / 180
-  const a = chroma * Math.cos(radians)
-  const b = chroma * Math.sin(radians)
-  const l = (lightness + .3963377774 * a + .2158037573 * b) ** 3
-  const m = (lightness - .1055613458 * a - .0638541728 * b) ** 3
-  const s = (lightness - .0894841775 * a - 1.291485548 * b) ** 3
-  const rgb = [
-    4.0767416621 * l - 3.3077115913 * m + .2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s,
-    -.0041960863 * l - .7034186147 * m + 1.707614701 * s,
-  ].map((channel) => Math.min(1, Math.max(0, channel)))
-  return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]
+function luminance(hex) {
+  const [r, g, b] = hex.slice(1).match(/.{2}/g).map((pair) => {
+    const channel = parseInt(pair, 16) / 255
+    return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+  })
+  return .2126 * r + .7152 * g + .0722 * b
 }
 
 function contrast(theme, foreground, background) {
-  const a = luminance(tokens[theme][foreground].oklch)
-  const b = luminance(tokens[theme][background].oklch)
+  const a = luminance(tokens[theme][foreground].hex)
+  const b = luminance(tokens[theme][background].hex)
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
 }
 

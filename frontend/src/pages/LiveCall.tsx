@@ -9,7 +9,7 @@ import { Button } from '../components/ui/button'
 import { Toasts } from '../components/ui/toast'
 import { api, ApiError, type EndCallResult } from '../lib/api'
 import { useToast } from '../lib/useToast'
-import { recordLabel } from '../lib/utils'
+import { formatNumber, recordLabel } from '../lib/utils'
 
 const CALLER = '+12025550101'
 const STEPS = ['Greet', 'Understand', 'Answer or book', 'Confirm', 'Log call']
@@ -220,7 +220,7 @@ export default function LiveCall() {
           await sendTurn(session, 'My name is Demo Patient')
         }
       } catch (error) {
-        if (sessionRef.current === session) fail(session.started ? 'The call was interrupted' : 'Could not start the call', error)
+        if (sessionRef.current === session) fail(session.started ? 'The call stopped before it finished' : 'Could not start the call', error)
         session.stopping = true
       }
     })()
@@ -253,7 +253,7 @@ export default function LiveCall() {
       .catch((error: unknown) => {
         if (sessionRef.current === session) {
           setCustomText(text)
-          fail('Could not send the caller’s line', error)
+          fail('Could not send the caller’s message', error)
         }
       })
       .finally(() => { session.busy = false })
@@ -275,7 +275,7 @@ export default function LiveCall() {
   return (
     <>
       <Toasts toasts={toasts} onDismiss={dismiss} />
-      <PageHeading title="Live call" description="Run a practice call or type your own caller messages." />
+      <PageHeading title="Live call" description="Choose a practice scenario or enter the caller’s messages." />
       <div className="live-grid">
         <div className="live-controls desk-sheet">
           <section className="ruled-section">
@@ -289,7 +289,7 @@ export default function LiveCall() {
             <p className="muted scenario-description">{practiceUnavailable ? 'Practice calls are available in demo mode.' : scenarios[scenario].description}</p>
             <div className="live-actions">
               <Button onClick={() => start('scripted')} disabled={active || practiceUnavailable}><Play size={16} aria-hidden="true" />Run scenario</Button>
-              <Button variant="outline" onClick={() => start('interactive')} disabled={active || practiceUnavailable}><MessageSquare size={16} aria-hidden="true" />Talk to the agent</Button>
+              <Button variant="outline" onClick={() => start('interactive')} disabled={active || practiceUnavailable}><MessageSquare size={16} aria-hidden="true" />Start a practice call</Button>
             </div>
           </section>
           <section className="ruled-section progress-section">
@@ -311,7 +311,7 @@ export default function LiveCall() {
         <div className="live-conversation">
           <section className="desk-sheet" aria-labelledby="conversation">
             <header className="live-heading">
-              <div className="line-identity"><div className={`line-signal${typing ? ' signal-active' : ''}`} aria-hidden="true"><AudioLines size={22} /></div><div><h2 id="conversation">Conversation</h2><p>Practice line · {CALLER}</p></div></div>
+              <div className="line-identity"><div className={`line-signal${typing ? ' signal-active' : ''}`} aria-hidden="true"><AudioLines size={22} /></div><div><h2 id="conversation">Conversation</h2><p>Practice line <span className="data-text">{CALLER}</span></p></div></div>
               <div className="live-state" role="status">
                 <Badge dot tone={phase === 'running' ? 'success' : 'default'}>{status}</Badge>
                 {(active || result) && <span className="data-text" aria-label="Elapsed time" aria-live="off">{elapsedLabel(elapsed)}</span>}
@@ -319,7 +319,7 @@ export default function LiveCall() {
             </header>
 
             <div ref={transcript} className="live-transcript" role="log" aria-label="Conversation turns" tabIndex={messages.length ? 0 : undefined}>
-              {messages.length ? <Transcript turns={messages} animate /> : (
+              {messages.length ? <Transcript turns={messages} /> : (
                 <EmptyState title={phase === 'starting' ? 'Connecting to the receptionist…' : phase === 'ending' ? 'Closing the call…' : 'No call in progress'} description={active ? 'The conversation will appear here.' : 'Run a scenario or type your own caller lines.'} />
               )}
               {typing && <p className="reply-pending muted" role="status">Waiting for the receptionist…</p>}
@@ -343,32 +343,33 @@ export default function LiveCall() {
             {(active || messages.length > 0 || result) && (
               <footer className="conversation-footer">
                 {active ? (
-                  <Button variant="outline" disabled={phase === 'ending'} onClick={() => { if (sessionRef.current) void finish(sessionRef.current) }}><PhoneOff size={16} aria-hidden="true" />{phase === 'close-error' ? 'Retry call log' : 'End call'}</Button>
+                  <Button variant="outline" disabled={phase === 'ending'} onClick={() => { if (sessionRef.current) void finish(sessionRef.current) }}><PhoneOff size={16} aria-hidden="true" />{phase === 'close-error' ? 'Retry saving the call' : 'End call'}</Button>
                 ) : <Button variant="outline" onClick={clear}>Clear conversation</Button>}
               </footer>
             )}
           </section>
 
           {result && (
-            <section className="ruled-section result-section turn-enter">
+            <section className="ruled-section result-section">
               <SectionHeading title="Call summary"><ActionLink to={`/calls?call=${result.call_id}`}>Open in call log</ActionLink></SectionHeading>
               <div className="call-flags">
                 {result.outcome && <Badge tone={result.escalated ? 'danger' : 'default'}>{recordLabel(result.outcome)}</Badge>}
                 {result.urgency && <Badge tone={result.urgency === 'high' ? 'danger' : result.urgency === 'medium' ? 'warning' : 'default'}>{recordLabel(result.urgency)} urgency</Badge>}
                 {result.sentiment && <Badge tone={result.sentiment === 'negative' ? 'danger' : result.sentiment === 'positive' ? 'success' : 'default'}>{recordLabel(result.sentiment)} sentiment</Badge>}
               </div>
+              {result.escalated && <p className="reading escalation-note">The receptionist handed this call off to the clinic.</p>}
               {result.summary && <p className="reading">{result.summary}</p>}
-              {result.transcript && <details><summary>Full stored transcript</summary><pre className="reading stored-transcript">{result.transcript}</pre></details>}
+              {result.transcript && <details><summary>Show stored transcript</summary><pre className="reading stored-transcript">{result.transcript}</pre></details>}
 
               {sms && (
                 <section className="sms-preview" aria-label="SMS preview">
                   <header><h3>SMS preview</h3><span className="muted">To {result.caller || CALLER}</span></header>
                   <p className="reading">{sms}</p>
-                  <p className="muted">{[...sms].length} characters · {smsSegments(sms)} estimated segment{smsSegments(sms) === 1 ? '' : 's'}</p>
+                  <p className="muted">{formatNumber([...sms].length)} characters, about {formatNumber(smsSegments(sms))} segment{smsSegments(sms) === 1 ? '' : 's'}</p>
                   <div className="sms-actions">
                     <Button variant="outline" onClick={() => void copySms(sms)}><Copy size={16} aria-hidden="true" />{copied ? 'Copied' : 'Copy text'}</Button>
                   </div>
-                  <p className="muted">Practice calls generate a draft only.</p>
+                  <p className="muted">This practice call did not send a text.</p>
                 </section>
               )}
             </section>

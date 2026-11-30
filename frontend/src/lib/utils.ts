@@ -57,3 +57,9 @@ export function recordLabel(value: string) {
   const words = recordLabels[value] ?? value.replace(/[-_]+/g, ' ')
   return words ? words[0].toUpperCase() + words.slice(1) : 'Unknown'
 }
+
+const numberFormat = new Intl.NumberFormat('en-IN')
+
+export function formatNumber(value: number) {
+  return numberFormat.format(value)
+}
