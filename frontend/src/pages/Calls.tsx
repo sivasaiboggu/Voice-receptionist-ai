@@ -89,14 +89,14 @@ export default function Calls() {
     updateFilters({ call: null })
   }
 
-  const heading = <PageHeading title="Calls" description="Review calls, transcripts and escalations." />
+  const heading = <PageHeading title="Calls" description="Find a call and read what the caller and receptionist said." />
   if (error) return <>{heading}<LoadError title="Could not load calls" message={error} retry={() => { setError(''); setAttempt(attempt + 1) }} /></>
   if (!calls) return <>{heading}<LoadingRows label="Loading calls…" /></>
 
   return (
     <div className={mobileDetail ? 'calls-page mobile-detail' : 'calls-page'}>
       {heading}
-      <div className="call-filter-area">
+      <div className="call-filter-area desk-sheet">
         <div className="call-filters" role="search" aria-label="Filter calls">
           <label className="search-field">
             <span className="field-label">Search</span>
@@ -119,7 +119,7 @@ export default function Calls() {
       </div>
 
       <div className="calls-grid">
-        <section className="call-register" aria-labelledby="call-log">
+        <section className="call-register desk-sheet" aria-labelledby="call-log">
           <div className="section-heading">
             <h2 id="call-log">Call log</h2><span className="muted" role="status">{formatNumber(filtered.length)} of {formatNumber(calls.length)}</span>
           </div>

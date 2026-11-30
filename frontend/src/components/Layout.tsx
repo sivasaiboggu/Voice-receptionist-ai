@@ -9,8 +9,8 @@ import { Button } from './ui/button'
 
 const nav = [
   { to: '/', label: 'Front desk', icon: LayoutDashboard },
-  { to: '/calls', label: 'Calls', icon: Phone },
   { to: '/appointments', label: 'Appointments', icon: CalendarDays },
+  { to: '/calls', label: 'Calls', icon: Phone },
   { to: '/live', label: 'Live call', icon: Headphones },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
@@ -28,7 +28,7 @@ export function useDesk() {
 
 export function ConnectionStatus({ health, checking }: Pick<DeskContext, 'health' | 'checking'>) {
   const online = health?.ok && health.database === 'ok'
-  return <Badge tone={checking ? 'default' : online ? 'success' : 'danger'} dot>{checking ? 'Checking connection' : online ? 'API connected' : 'API unavailable'}</Badge>
+  return <Badge tone={checking ? 'default' : online ? 'success' : 'danger'}>{checking ? 'Checking connection' : online ? 'API connected' : 'API unavailable'}</Badge>
 }
 
 export default function Layout() {
@@ -89,7 +89,7 @@ export default function Layout() {
       <aside className="desk-rail">
         <div className="desk-brand">
           <Link to="/">
-            <img className="brand-mark" width="36" height="36" src={`${import.meta.env.BASE_URL}reception.svg`} alt="" />
+            <span className="brand-mark"><Phone size={19} aria-hidden="true" /></span>
             <span><strong>Reception</strong><small>Sunrise Dental Clinic</small></span>
           </Link>
           <Button className="mobile-theme" variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
@@ -115,7 +115,7 @@ export default function Layout() {
           {health?.demo_mode && <span className="mobile-demo muted">Demo</span>}
           <Button className="desktop-theme" variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
             {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            <span>{themeTarget === 'dark' ? 'Use dark theme' : 'Use light theme'}</span>
+            <span>Switch to {themeTarget} theme</span>
           </Button>
         </header>
         <main className="desk-main" id="main-content" ref={main} tabIndex={-1}>

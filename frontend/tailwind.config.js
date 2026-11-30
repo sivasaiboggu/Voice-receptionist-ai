@@ -21,7 +21,6 @@ export default {
       boxShadow: { notice: 'var(--depth-notice)' },
       fontFamily: {
         sans: ['var(--font-body)'],
-        mono: ['var(--font-data)'],
       },
     },
   },

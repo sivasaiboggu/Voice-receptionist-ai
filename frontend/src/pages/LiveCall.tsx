@@ -275,9 +275,9 @@ export default function LiveCall() {
   return (
     <>
       <Toasts toasts={toasts} onDismiss={dismiss} />
-      <PageHeading title="Live call" description="Choose a practice scenario or enter the caller’s messages." />
+      <PageHeading title="Live call" description="Practice a scenario or type as the caller." />
       <div className="live-grid">
-        <div className="live-controls desk-sheet">
+        <div className="live-controls">
           <section className="ruled-section">
             <SectionHeading title="Scenario" />
             <fieldset className="scenario-list" disabled={active || practiceUnavailable}>
@@ -313,7 +313,7 @@ export default function LiveCall() {
             <header className="live-heading">
               <div className="line-identity"><div className={`line-signal${typing ? ' signal-active' : ''}`} aria-hidden="true"><AudioLines size={22} /></div><div><h2 id="conversation">Conversation</h2><p>Practice line <span className="data-text">{CALLER}</span></p></div></div>
               <div className="live-state" role="status">
-                <Badge dot tone={phase === 'running' ? 'success' : 'default'}>{status}</Badge>
+                <Badge tone={phase === 'running' ? 'success' : 'default'}>{status}</Badge>
                 {(active || result) && <span className="data-text" aria-label="Elapsed time" aria-live="off">{elapsedLabel(elapsed)}</span>}
               </div>
             </header>

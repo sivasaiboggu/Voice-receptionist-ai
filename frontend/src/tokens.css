@@ -1,22 +1,22 @@
 :root {
   --white: #ffffff;
-  --grey-50: #f5f7f7;
-  --grey-100: #e9eded;
-  --grey-200: #cdd6d5;
-  --grey-500: #677675;
-  --grey-600: #4e5d5d;
-  --grey-700: #384545;
-  --grey-800: #263233;
-  --grey-900: #1d2728;
-  --grey-950: #172021;
+  --grey-50: #edf2f0;
+  --grey-100: #e3ebe7;
+  --grey-200: #cbd7d2;
+  --grey-500: #6c7c76;
+  --grey-600: #53635e;
+  --grey-700: #3b4944;
+  --grey-800: #2a3933;
+  --grey-900: #22302a;
+  --grey-950: #182521;
   --green-100: #e2efeb;
   --green-200: #c1e4da;
   --green-300: #9bd3c3;
   --green-500: #397c6d;
-  --green-700: #206354;
-  --green-800: #194f44;
+  --green-700: #155b47;
+  --green-800: #104b3b;
   --green-850: #294842;
-  --green-900: #173731;
+  --green-900: #124a3a;
   --green-950: #122c28;
   --red-100: #f8e5e2;
   --red-200: #f6b9b4;
@@ -59,13 +59,13 @@
   --depth-notice: 0 12px 36px rgb(14 25 24 / .24);
 
   --font-body: 'Source Sans 3 Variable', system-ui, sans-serif;
-  --font-data: 'IBM Plex Mono', ui-monospace, monospace;
   --text-caption: .75rem;
   --text-data: .8125rem;
   --text-status: .84375rem;
   --text-label: .9375rem;
   --text-intro: clamp(1rem, .94rem + .23vw, 1.125rem);
   --text-calendar: clamp(1rem, .9rem + .4vw, 1.35rem);
+  --text-ledger: clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem);
   --text-nav-mobile: clamp(.75rem, 3.5vw, .875rem);
   --text-small: .875rem;
   --text-body: 1rem;
@@ -80,6 +80,7 @@
   --radius-inset: calc(var(--panel-radius) - 1px);
   --radius-pill: 999px;
   --measure: 68ch;
+  --shell-width: 1504px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 }

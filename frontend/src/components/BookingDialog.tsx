@@ -141,7 +141,7 @@ export default function BookingDialog({ today, onClose, onBooked }: {
           <label><span className="field-label">Patient name</span><input name="name" autoComplete="off" maxLength={100} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'booking-name-error' : undefined} disabled={busy} />
             {errors.name && <span className="field-error" id="booking-name-error" role="alert">{errors.name}</span>}
           </label>
-          <label><span className="field-label">Phone number</span><input type="tel" name="phone" autoComplete="off" maxLength={20} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'booking-phone-error' : undefined} disabled={busy} />
+          <label><span className="field-label">Phone number</span><input type="tel" inputMode="tel" name="phone" autoComplete="off" maxLength={20} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'booking-phone-error' : undefined} disabled={busy} />
             {errors.phone && <span className="field-error" id="booking-phone-error" role="alert">{errors.phone}</span>}
           </label>
         </div>

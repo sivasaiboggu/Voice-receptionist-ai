@@ -52,7 +52,7 @@ export default function Overview() {
 
   const heading = (
     <PageHeading title="Front desk" description="Review today’s appointments and recent calls.">
-      <Link className="desk-button button-default" to="/live"><Headphones size={17} aria-hidden="true" />Run a practice call</Link>
+      <Link className="desk-button button-outline" to="/live"><Headphones size={17} aria-hidden="true" />Run a practice call</Link>
     </PageHeading>
   )
 
@@ -75,25 +75,19 @@ export default function Overview() {
   return (
     <>
       {heading}
-      <div className="overview-lead">
-        <section className="desk-plate" aria-labelledby="calls-today">
-          <h2 id="calls-today"><span className="desk-lamp" aria-hidden="true" />Calls answered today</h2>
-          <strong className="desk-total">{formatNumber(stats.calls_today)}</strong>
-          <Link to="/calls">View all calls <span className="data-text">({formatNumber(stats.calls_answered)})</span></Link>
-        </section>
-        <section className="overview-figures desk-sheet" aria-labelledby="desk-totals">
-          <h2 id="desk-totals">Activity totals</h2>
-          <dl>{figures.map(({ label, value, note }) => (
-            <div key={label} className="support-figure"><dt>{label}</dt><dd className="figure-value">{formatNumber(value)}</dd><dd className="muted">{note}</dd></div>
-          ))}</dl>
-        </section>
-      </div>
-
       <div className="overview-grid">
         <section className="ruled-section schedule-section">
-          <SectionHeading title="Today’s appointments" note={`${formatNumber(todayAppointments.length)} booked${zone ? ` (${tzAbbreviation(zone)})` : ''}`}>
-            <Link className="action-link" to="/appointments"><CalendarDays size={17} aria-hidden="true" />View schedule</Link>
-          </SectionHeading>
+          <header className="ledger-heading">
+            <div>
+              <h2>Today’s appointments</h2>
+              <p>{formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' }, zone)}</p>
+            </div>
+            <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={17} aria-hidden="true" />View appointments</Link>
+          </header>
+          <div className="ledger-meta">
+            <span>{formatNumber(todayAppointments.length)} booked</span>
+            <span>{zone ? tzAbbreviation(zone) : 'Clinic local time'}</span>
+          </div>
           {todayAppointments.length ? (
             <ul className="register">
               {todayAppointments.map((booking) => (
@@ -105,6 +99,20 @@ export default function Overview() {
               ))}
             </ul>
           ) : <EmptyState title="Nothing booked today" description="New bookings for today will appear here." />}
+        </section>
+
+        <section className="overview-figures desk-sheet" aria-labelledby="desk-totals">
+          <h2 id="desk-totals">Front desk activity</h2>
+          <dl>
+            <div className="support-figure calls-figure">
+              <dt>Calls answered today</dt>
+              <dd className="figure-value">{formatNumber(stats.calls_today)}</dd>
+              <dd><Link className="action-link" to="/calls">View all calls ({formatNumber(stats.calls_answered)})</Link></dd>
+            </div>
+            {figures.map(({ label, value, note }) => (
+              <div key={label} className="support-figure"><dt>{label}</dt><dd className="figure-value">{formatNumber(value)}</dd><dd className="muted">{note}</dd></div>
+            ))}
+          </dl>
         </section>
 
         <section className="ruled-section recent-section">

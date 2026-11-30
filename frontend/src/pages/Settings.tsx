@@ -15,7 +15,7 @@ export default function Settings() {
     <>
       <PageHeading title="Settings" description="Change your theme or check the clinic’s API connection." />
 
-      <div className="settings-rows">
+      <div className="settings-rows desk-sheet">
         <section className="settings-row">
           <SectionHeading title="Appearance" note="Your theme applies in this browser." />
           <fieldset className="appearance-options">
@@ -46,7 +46,7 @@ export default function Settings() {
               <div><dt>API version</dt><dd className="data-text">{health?.version || 'Unavailable'}</dd></div>
               <div><dt>Mode</dt><dd>{health ? (health.demo_mode ? 'Demo' : 'Production') : 'Unavailable'}</dd></div>
             </dl>
-            <Button variant="outline" onClick={checkConnection} disabled={checking}><RefreshCw size={16} aria-hidden="true" />{checking ? 'Checking…' : 'Check connection'}</Button>
+            <Button variant="outline" onClick={checkConnection} disabled={checking}><RefreshCw size={16} aria-hidden="true" />{checking ? 'Checking connection…' : 'Check connection'}</Button>
             {connectionError && <p role="alert" className="field-error">{connectionError}</p>}
           </div>
         </section>

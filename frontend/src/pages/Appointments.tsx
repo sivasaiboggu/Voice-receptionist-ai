@@ -105,7 +105,9 @@ export default function Appointments() {
             <div className="booking-actions">
               <Badge tone={appointment.status === 'booked' ? 'success' : 'default'}>{recordLabel(appointment.status)}</Badge>
               {appointment.status === 'booked' && (confirming === appointment.id ? (
-                <div className="cancel-confirmation" role="group" aria-label={`Cancel ${appointment.patient_name}’s appointment?`}>
+                <div className="cancel-confirmation" onKeyDown={(event) => {
+                  if (event.key === 'Escape' && !busy) setConfirming(null)
+                }} role="group" aria-label={`Cancel ${appointment.patient_name}’s appointment?`}>
                   <span>Cancel this appointment?</span>
                   <Button size="sm" variant="destructive" onClick={() => void cancel(appointment)} disabled={busy}>Cancel appointment</Button>
                   <Button ref={keepButton} size="sm" variant="outline" onClick={() => setConfirming(null)} disabled={busy}>Keep appointment</Button>
@@ -127,7 +129,7 @@ export default function Appointments() {
   }
 
   const heading = (
-    <PageHeading title="Appointments" description="Review clinic appointments and book an open time.">
+    <PageHeading title="Appointments" description="Review bookings by date.">
       <Button ref={bookingButton} disabled={!appointments} onClick={() => setBooking(true)}><CalendarPlus size={17} aria-hidden="true" />Book appointment</Button>
     </PageHeading>
   )
@@ -175,22 +177,26 @@ export default function Appointments() {
           )) : <EmptyState title={`No ${status} appointments`} description="Choose a different status to see more bookings."><Button variant="outline" onClick={() => updateView({ status: null })}>Show all</Button></EmptyState>}
         </div>
       ) : (
-        <section className="ruled-section">
-          <SectionHeading title="Next 14 days" note={`${dateLabel(days[0], { day: 'numeric', month: 'short' })} – ${dateLabel(days[13], { day: 'numeric', month: 'short', year: 'numeric' })}`} />
+        <section className="calendar-ledger">
+          <SectionHeading title="Next 14 days" note={`${dateLabel(days[0], { day: 'numeric', month: 'short' })} to ${dateLabel(days[13], { day: 'numeric', month: 'short', year: 'numeric' })}`} />
           <div className="appointment-calendar" ref={calendar}>
             {days.map((day) => {
               const rows = calendarGroups.get(day) ?? []
+              const count = formatNumber(rows.filter((appointment) => appointment.status === 'booked').length)
               return (
                 <button key={day} type="button" aria-pressed={openDay === day} onClick={() => updateView({ day })}>
                   <span className="muted">{day === today ? 'Today' : dateLabel(day, { weekday: 'short' })}</span>
                   <time dateTime={day}>{dateLabel(day, { day: 'numeric', month: 'short' })}</time>
-                  <span className="calendar-count">{formatNumber(rows.filter((appointment) => appointment.status === 'booked').length)} booked</span>
+                  <span className="calendar-count">{count} booked</span>
                 </button>
               )
             })}
           </div>
-          <section className="selected-day" key={openDay}>
-            <SectionHeading title={dateLabel(openDay, dateOptions)} />
+          <section className="selected-day desk-sheet" key={openDay}>
+            <header className="ledger-heading">
+              <div><h2>{dateLabel(openDay, dateOptions)}</h2><p>{openDay === today ? 'Today’s appointments' : 'Appointments'}</p></div>
+              <CalendarDays size={24} aria-hidden="true" />
+            </header>
             {calendarGroups.has(openDay) ? appointmentRows(calendarGroups.get(openDay)!) : <EmptyState title="No appointments" description="Choose another day or book an open time." />}
           </section>
         </section>
