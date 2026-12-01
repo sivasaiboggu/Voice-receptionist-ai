@@ -38,7 +38,7 @@ async function open(page, route, title) {
   await page.goto(new URL(route, base).href)
   await page.getByRole('heading', { name: title, exact: true, level: 1 }).waitFor()
   await page.locator('.loading-rows').waitFor({ state: 'hidden' })
-  await page.getByText('API connected', { exact: true }).first().waitFor({ state: 'attached' })
+  await page.getByText('Connected', { exact: true }).first().waitFor({ state: 'attached' })
   assert.equal(await page.locator('.load-error').count(), 0, `API error at ${route}`)
   await page.evaluate(() => document.fonts.ready)
 }

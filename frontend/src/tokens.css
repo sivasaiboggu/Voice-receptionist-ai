@@ -44,6 +44,7 @@
   --desk-accent: var(--teal-700);
   --bloom: #8a4a3e;
   --leaf: #5f6f4e;
+  --morning-light: rgb(255 238 196 / .55);
   --plate: var(--grey-100);
   --scrim: rgb(35 33 30 / .55);
   --depth-notice: 0 12px 36px rgb(35 33 30 / .24);
@@ -58,7 +59,7 @@
   --text-intro: clamp(1rem, .94rem + .23vw, 1.125rem);
   --text-calendar: clamp(1rem, .9rem + .4vw, 1.35rem);
   --text-ledger: clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem);
-  --text-nav-mobile: clamp(.75rem, 3.5vw, .875rem);
+  --text-nav-mobile: .75rem;
   --text-small: .875rem;
   --text-body: 1rem;
   --text-subhead: 1.125rem;
@@ -103,6 +104,7 @@
   --desk-accent: #5eead4;
   --bloom: #d69a8a;
   --leaf: #9aa98a;
+  --morning-light: rgb(255 214 140 / .16);
   --plate: #2e2a24;
   --scrim: rgb(10 9 8 / .66);
   color-scheme: dark;
