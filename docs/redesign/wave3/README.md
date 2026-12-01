@@ -136,7 +136,7 @@ Logic stays intact. Sunday hours conflict is Siva's decision and is left as is: 
 ## Actuals (filled in after the build)
 
 - Base head: ab91777 (verified after clone).
-- New head: (verify live via the GitHub connector after push).
+- New head: 280911a4c405cbd5bb1b913474610526c193a512, verified live via the GitHub connector ("Polish the front desk with motion that follows state changes", 1 Dec 2026 06:46:32 UTC).
 - Tests: backend 141 passed, 3 skipped; frontend 1 passed. Full suite green. One failure appeared mid-pass and was fixed in the work, not the test: the typing dots first used `animation-delay` for a wave effect, which tripped the copy guard `test_no_staggered_entrances`. The delays were removed, the dots now pulse in sync, and the suite is green.
 - Impeccable detect on `frontend/src`: 0 findings. The rendered-page check (`detect` on a URL) could not run on this VM: this Chrome build blocks DevTools-initiated navigation to localhost, so no browser can open the dev server that way. The rendered page was checked instead with axe plus an overflow audit (below).
 - Unslop detector (33 rules, `--platform web`): 1 minor finding, rule `status-dot` on the typing dots, reviewed and kept. The rule itself says to keep dots that show a real status with a text label: these three dots sit beside the words "Waiting for the receptionist", use the text color rather than a status color, pulse only while a reply is genuinely being produced, and stop when the reply lands. Nothing else flagged.
