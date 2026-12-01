@@ -28,7 +28,7 @@ export function useDesk() {
 
 export function ConnectionStatus({ health, checking }: Pick<DeskContext, 'health' | 'checking'>) {
   const online = health?.ok && health.database === 'ok'
-  return <Badge tone={checking ? 'default' : online ? 'success' : 'danger'}>{checking ? 'Checking connection' : online ? 'API connected' : 'API unavailable'}</Badge>
+  return <Badge tone={checking ? 'default' : online ? 'success' : 'danger'}>{checking ? 'Checking connection' : online ? 'Connected' : 'Not connected'}</Badge>
 }
 
 export default function Layout() {
@@ -105,14 +105,14 @@ export default function Layout() {
         </nav>
         <div className="desk-rail-foot" role="status">
           <ConnectionStatus health={connectionError ? null : health} checking={checking} />
-          {health?.demo_mode && <p>Demo mode</p>}
+          {health?.demo_mode && <p>Practice mode</p>}
         </div>
       </aside>
 
       <div className="desk-body">
         <header className="desk-top">
           <div className="desk-date"><CalendarDays size={16} aria-hidden="true" /><span>{date}</span>{zone && <span className="desk-zone data-text" title={zone}>{tzAbbreviation(zone)}</span>}</div>
-          {health?.demo_mode && <span className="mobile-demo muted">Demo</span>}
+          {health?.demo_mode && <span className="mobile-demo muted">Practice</span>}
           <Button className="desktop-theme" variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
             {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
             <span>Switch to {themeTarget} theme</span>

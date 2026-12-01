@@ -47,8 +47,8 @@ export function callDate(timestamp?: string) {
 }
 
 const recordLabels: Record<string, string> = {
-  'escalated-emergency': 'Emergency handoff',
-  'escalated-human': 'Human handoff',
+  'escalated-emergency': 'Emergency',
+  'escalated-human': 'Asked for a person',
   'faq-answered': 'Question answered',
   'message-taken': 'Message taken',
 }

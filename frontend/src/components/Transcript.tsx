@@ -32,7 +32,7 @@ export function Transcript({ turns }: { turns: Turn[] }) {
     <ol className="transcript">
       {turns.map(({ speaker, text, intent }, index) => (
         <li key={index} className={`transcript-turn${speaker === 'Caller' ? ' caller-turn' : ''}`}>
-          <strong className="speaker">{speaker}</strong>
+          <strong className="speaker">{speaker === 'Agent' ? 'Receptionist' : speaker}</strong>
           <div>
             {intent && <div className="muted transcript-intent">{recordLabel(intent)}</div>}
             <TurnText speaker={speaker} text={text} />

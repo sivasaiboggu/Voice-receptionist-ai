@@ -12,7 +12,7 @@ import { useToast } from '../lib/useToast'
 import { formatNumber, recordLabel } from '../lib/utils'
 
 const CALLER = '+12025550101'
-const STEPS = ['Greet', 'Understand', 'Answer or book', 'Confirm', 'Log call']
+const STEPS = ['Say hello', 'Find out what they need', 'Answer or book', 'Confirm', 'Save the call']
 const STATE_STEP: Record<string, number> = { greet: 0, understand: 1, book: 2, cancel: 2, message: 2, faq: 2, confirm: 3, escalate: 3 }
 const callerLine = z.string().check(
   z.trim(),
@@ -29,7 +29,7 @@ const scenarios: { label: string; description: string; turns: string[]; booking?
   },
   {
     label: 'Emergency',
-    description: 'Hear how the receptionist hands off a caller in severe pain.',
+    description: 'Hear how the receptionist passes a caller in severe pain to the clinic.',
     turns: ['I am in terrible pain and bleeding'],
   },
   {
@@ -162,7 +162,7 @@ export default function LiveCall() {
       sessionRef.current = null
       setPhase('idle')
       if (logged) push({
-        title: logged.escalated ? 'Call logged and escalated' : 'Call logged',
+        title: logged.escalated ? 'Call saved and passed to the clinic' : 'Call saved',
         desc: logged.follow_up_sms ? 'The confirmation text is ready to review.' : undefined,
         kind: logged.escalated ? 'info' : 'success',
       })
@@ -217,7 +217,7 @@ export default function LiveCall() {
           if (choice.slots.length) return
           await waitForTurn()
           if (session.stopping) return
-          await sendTurn(session, 'My name is Demo Patient')
+          await sendTurn(session, 'My name is Sam Patel')
         }
       } catch (error) {
         if (sessionRef.current === session) fail(session.started ? 'The call stopped before it finished' : 'Could not start the call', error)
@@ -270,7 +270,7 @@ export default function LiveCall() {
   }
 
   const sms = result?.follow_up_sms
-  const status = { idle: result ? 'Call ended' : 'Ready', starting: 'Connecting', running: 'On the line', ending: 'Ending call', 'close-error': 'Call log pending' }[phase]
+  const status = { idle: result ? 'Call ended' : 'Ready', starting: 'Connecting', running: 'On the line', ending: 'Ending call', 'close-error': 'Call not saved yet' }[phase]
 
   return (
     <>
@@ -286,7 +286,7 @@ export default function LiveCall() {
                 <label key={label}><input type="radio" name="scenario" checked={scenario === index} onChange={() => setScenario(index)} />{label}</label>
               ))}
             </fieldset>
-            <p className="muted scenario-description">{practiceUnavailable ? 'Practice calls are available in demo mode.' : scenarios[scenario].description}</p>
+            <p className="muted scenario-description">{practiceUnavailable ? 'Practice calls are available in practice mode.' : scenarios[scenario].description}</p>
             <div className="live-actions">
               <Button onClick={() => start('scripted')} disabled={active || practiceUnavailable}><Play size={16} aria-hidden="true" />Run scenario</Button>
               <Button variant="outline" onClick={() => start('interactive')} disabled={active || practiceUnavailable}><MessageSquare size={16} aria-hidden="true" />Start a practice call</Button>
@@ -311,7 +311,7 @@ export default function LiveCall() {
         <div className="live-conversation">
           <section className="desk-sheet" aria-labelledby="conversation">
             <header className="live-heading">
-              <div className="line-identity"><div className={`line-signal${typing ? ' signal-active' : ''}`} aria-hidden="true"><AudioLines size={22} /></div><div><h2 id="conversation">Conversation</h2><p>Practice line <span className="data-text">{CALLER}</span></p></div></div>
+              <div className="line-identity"><div className={`line-signal${typing ? ' signal-active' : ''}`} aria-hidden="true"><AudioLines size={22} /></div><div><h2 id="conversation">Conversation</h2><p>Practice number <span className="data-text">{CALLER}</span></p></div></div>
               <div className="live-state" role="status">
                 <Badge tone={phase === 'running' ? 'success' : 'default'}>{status}</Badge>
                 {(active || result) && <span className="data-text" aria-label="Elapsed time" aria-live="off">{elapsedLabel(elapsed)}</span>}
@@ -357,13 +357,13 @@ export default function LiveCall() {
                 {result.urgency && <Badge tone={result.urgency === 'high' ? 'danger' : result.urgency === 'medium' ? 'warning' : 'default'}>{recordLabel(result.urgency)} urgency</Badge>}
                 {result.sentiment && <Badge tone={result.sentiment === 'negative' ? 'danger' : result.sentiment === 'positive' ? 'success' : 'default'}>{recordLabel(result.sentiment)} sentiment</Badge>}
               </div>
-              {result.escalated && <p className="reading escalation-note">The receptionist handed this call off to the clinic.</p>}
+              {result.escalated && <p className="reading escalation-note">The receptionist passed this call to the clinic.</p>}
               {result.summary && <p className="reading">{result.summary}</p>}
-              {result.transcript && <details><summary>Show stored transcript</summary><pre className="reading stored-transcript">{result.transcript}</pre></details>}
+              {result.transcript && <details><summary>Show the full call</summary><pre className="reading stored-transcript">{result.transcript}</pre></details>}
 
               {sms && (
-                <section className="sms-preview" aria-label="SMS preview">
-                  <header><h3>SMS preview</h3><span className="muted">To {result.caller || CALLER}</span></header>
+                <section className="sms-preview" aria-label="Text preview">
+                  <header><h3>Text preview</h3><span className="muted">To {result.caller || CALLER}</span></header>
                   <p className="reading">{sms}</p>
                   <p className="muted">{formatNumber([...sms].length)} characters, about {formatNumber(smsSegments(sms))} segment{smsSegments(sms) === 1 ? '' : 's'}</p>
                   <div className="sms-actions">

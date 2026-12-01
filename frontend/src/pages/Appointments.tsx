@@ -44,6 +44,7 @@ export default function Appointments() {
   const focusAfterConfirmation = useRef<HTMLElement | null>(null)
   const bookingButton = useRef<HTMLButtonElement>(null)
   const [booking, setBooking] = useState(false)
+  const [justBookedSlot, setJustBookedSlot] = useState('')
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'list' ? 'list' : 'calendar'
   const selectedDay = params.get('day')
@@ -86,7 +87,7 @@ export default function Appointments() {
       const response = await api.cancelAppointment(appointment.slot, appointment.patient_name)
       if (!response.ok) throw new Error(response.message)
       setAppointments((current) => current?.map((item) => item.id === appointment.id ? { ...item, status: 'cancelled' } : item) ?? null)
-      push({ title: 'Appointment cancelled', desc: response.message, kind: 'success' })
+      push({ title: 'That visit is cancelled', desc: response.message, kind: 'success' })
     } catch (failure) {
       push({ title: 'Could not cancel the appointment', desc: failure instanceof Error ? failure.message : 'Try again in a moment.', kind: 'error' })
     } finally {
@@ -99,7 +100,7 @@ export default function Appointments() {
     return (
       <ul className="register">
         {rows.map((appointment) => (
-          <li key={appointment.id} className="register-row booking-row" tabIndex={-1}>
+          <li key={appointment.id} className={`register-row booking-row${appointment.slot === justBookedSlot ? ' row-added' : ''}`} tabIndex={-1}>
             <time className="register-mark data-text" dateTime={appointment.slot.replace(' ', 'T')}>{appointment.slot.slice(11, 16)}</time>
             <div><strong>{appointment.patient_name}</strong><p className="muted">{appointment.service}{appointment.phone && <span className="appointment-contact">{appointment.phone}</span>}</p></div>
             <div className="booking-actions">
@@ -148,11 +149,13 @@ export default function Appointments() {
     <>
       <Toasts toasts={toasts} leaving={leaving} onDismiss={dismiss} />
       {heading}
-      {booking && <Suspense fallback={<p className="muted" role="status">Opening booking…</p>}><BookingDialog today={today} onClose={closeBooking} onBooked={(day) => {
+      {booking && <Suspense fallback={<p className="muted" role="status">Opening booking…</p>}><BookingDialog today={today} onClose={closeBooking} onBooked={(day, bookedSlot) => {
         closeBooking()
         updateView({ day, status: null, view: null })
         setAttempt((value) => value + 1)
-        push({ title: 'Appointment booked', kind: 'success' })
+        setJustBookedSlot(bookedSlot)
+        window.setTimeout(() => setJustBookedSlot(''), 450)
+        push({ title: 'You are booked in', kind: 'success' })
       }} /></Suspense>}
       <div className="appointment-toolbar">
         <div className="appointment-views" role="group" aria-label="Appointments view">

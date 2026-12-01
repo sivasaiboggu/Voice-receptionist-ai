@@ -14,7 +14,7 @@ function CallFlags({ call }: { call: Call }) {
     <div className="call-flags">
       {call.urgency && <Badge tone={call.urgency === 'high' ? 'danger' : call.urgency === 'medium' ? 'warning' : 'default'}>{recordLabel(call.urgency)} urgency</Badge>}
       {call.sentiment && <Badge tone={call.sentiment === 'negative' ? 'danger' : call.sentiment === 'positive' ? 'success' : 'default'}>{recordLabel(call.sentiment)}</Badge>}
-      {call.escalated ? <Badge tone="danger">Escalated</Badge> : null}
+      {call.escalated ? <Badge tone="danger">Passed to the clinic</Badge> : null}
     </div>
   )
 }
@@ -113,7 +113,7 @@ export default function Calls() {
               <option value="all">Any urgency</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
             </select>
           </div>
-          <label className="checkbox-field"><input type="checkbox" checked={escalatedOnly} onChange={(event) => updateFilters({ escalated: event.target.checked ? '1' : null })} />Escalated only</label>
+          <label className="checkbox-field"><input type="checkbox" checked={escalatedOnly} onChange={(event) => updateFilters({ escalated: event.target.checked ? '1' : null })} />Passed to the clinic only</label>
           {filtersActive && <Button variant="ghost" onClick={clearFilters}><X size={16} aria-hidden="true" />Clear filters</Button>}
         </div>
       </div>

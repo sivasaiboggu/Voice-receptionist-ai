@@ -15,7 +15,7 @@ type Field = 'name' | 'phone' | 'slot'
 export default function BookingDialog({ today, onClose, onBooked }: {
   today: string
   onClose: () => void
-  onBooked: (day: string) => void
+  onBooked: (day: string, slot: string) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
@@ -101,7 +101,7 @@ export default function BookingDialog({ today, onClose, onBooked }: {
     setSaveError('')
     try {
       await api.bookAppointment(parsed.data.name, service, slot, parsed.data.phone)
-      onBooked(day)
+      onBooked(day, slot)
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'The appointment could not be saved.')
       resetSlots()

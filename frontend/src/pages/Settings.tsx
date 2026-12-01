@@ -13,11 +13,11 @@ export default function Settings() {
   const zone = health?.timezone
   return (
     <>
-      <PageHeading title="Settings" description="Change your theme or check the clinic’s API connection." />
+      <PageHeading title="Settings" description="Change how the screen looks, or check the connection." />
 
       <div className="settings-rows desk-sheet">
         <section className="settings-row">
-          <SectionHeading title="Appearance" note="Your theme applies in this browser." />
+          <SectionHeading title="Appearance" note="Applies in this browser only." />
           <fieldset className="appearance-options">
             <legend className="sr-only">Color theme</legend>
             {appearances.map(({ value, label, icon: Icon }) => (
@@ -42,9 +42,9 @@ export default function Settings() {
           <SectionHeading title="API connection" />
           <div>
             <dl className="settings-detail">
-              <div><dt>API status</dt><dd><span role="status"><ConnectionStatus health={connectionError ? null : health} checking={checking} /></span></dd></div>
-              <div><dt>API version</dt><dd className="data-text">{health?.version || 'Unavailable'}</dd></div>
-              <div><dt>Mode</dt><dd>{health ? (health.demo_mode ? 'Demo' : 'Production') : 'Unavailable'}</dd></div>
+              <div><dt>Connection</dt><dd><span role="status"><ConnectionStatus health={connectionError ? null : health} checking={checking} /></span></dd></div>
+              <div><dt>Version</dt><dd className="data-text">{health?.version || 'Unavailable'}</dd></div>
+              <div><dt>Mode</dt><dd>{health ? (health.demo_mode ? 'Practice' : 'Live') : 'Unavailable'}</dd></div>
             </dl>
             <Button variant="outline" onClick={checkConnection} disabled={checking}><RefreshCw size={16} aria-hidden="true" />{checking ? 'Checking connection…' : 'Check connection'}</Button>
             {connectionError && <p role="alert" className="field-error">{connectionError}</p>}

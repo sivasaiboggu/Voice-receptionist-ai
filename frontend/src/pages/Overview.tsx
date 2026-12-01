@@ -68,8 +68,8 @@ export default function Overview() {
   const next = todayAppointments.find((booking) => booking.slot.slice(11, 16) >= time)
   const chartNote = calls.length ? `Latest ${calls.length} call${calls.length === 1 ? '' : 's'}` : undefined
   const figures = [
-    { label: 'Appointments', value: stats.appointments_booked, note: 'Currently booked' },
-    { label: 'Escalations', value: stats.escalations, note: 'Handed off to the clinic' },
+    { label: 'Appointments', value: stats.appointments_booked, note: 'Booked in' },
+    { label: 'With the clinic', value: stats.escalations, note: 'Passed to the clinic' },
   ]
 
   return (
@@ -102,7 +102,7 @@ export default function Overview() {
         </section>
 
         <section className="overview-figures desk-sheet" aria-labelledby="desk-totals">
-          <h2 id="desk-totals">Front desk activity</h2>
+          <h2 id="desk-totals">Today at the desk</h2>
           <dl>
             <div className="support-figure calls-figure">
               <dt>Calls answered today</dt>
@@ -128,7 +128,7 @@ export default function Overview() {
                       <span className="recent-summary"><strong>{call.caller}</strong><span className="muted">{call.summary}</span></span>
                       <span className="recent-status">
                         {call.urgency && <Badge tone={call.urgency === 'high' ? 'danger' : call.urgency === 'medium' ? 'warning' : 'default'}>{recordLabel(call.urgency)} urgency</Badge>}
-                        <span className={!call.escalated ? 'muted' : 'text-danger'}>{call.escalated ? 'Escalated' : recordLabel(call.outcome)}</span>
+                        <span className={!call.escalated ? 'muted' : 'text-danger'}>{call.escalated ? 'Passed to the clinic' : recordLabel(call.outcome)}</span>
                       </span>
                       <ChevronRight size={16} className="row-arrow" aria-hidden="true" />
                     </Link>
@@ -140,12 +140,12 @@ export default function Overview() {
         </section>
 
         <section className="ruled-section outcome-section">
-          <SectionHeading title="Call outcomes" note={chartNote} />
+          <SectionHeading title="How calls ended" note={chartNote} />
           <Distribution calls={calls} field="outcome" />
         </section>
 
         <section className="ruled-section sentiment-section">
-          <SectionHeading title="Caller sentiment" note={chartNote} />
+          <SectionHeading title="How callers felt" note={chartNote} />
           <Distribution calls={calls} field="sentiment" />
         </section>
       </div>
