@@ -261,7 +261,7 @@ Logic stays intact. Sunday hours conflict is Siva's decision and is left as is: 
 ## Actuals (filled in after the build)
 
 - Base head: 9a60a075 (verified after clone).
-- New head: recorded after the push (see Push below).
+- New head: 8a556f04b2ac4c407506f2ba1c4754eb4057c18b (remote main after the snapshot push).
 - Tests before: backend 141 passed, 3 skipped; frontend 1 passed; build green.
 - Tests after: backend 141 passed, 3 skipped; frontend 1 passed; build green (Sora woff2 bundled, 33.65 kB).
 - Secret scan: 0 hits (see Push below).
@@ -269,5 +269,5 @@ Logic stays intact. Sunday hours conflict is Siva's decision and is left as is: 
 
 ## Push
 
-- Remote head after push: (filled in once the snapshot push returns it).
+- Remote head after push: 8a556f04b2ac4c407506f2ba1c4754eb4057c18b.
 - Manifest: `~/workspace/push-helper/manifests/voice-receptionist-ai-wave4.paths` (NUL-delimited; screenshots, the scratch database, `.venv`, `node_modules` and `dist` are not in it).
