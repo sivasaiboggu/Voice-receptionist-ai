@@ -18,6 +18,7 @@
 }
 html, body { overflow-x: clip; }
 body { margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+::selection { background: var(--primary-soft); color: var(--foreground); }
 a { color: inherit; }
 strong { font-weight: 660; }
 p, h1, h2, h3, ol, ul, dl, dd { margin: 0; }
@@ -88,6 +89,7 @@ button:disabled, fieldset:disabled { cursor: default; }
   border-radius: var(--radius);
   color: var(--secondary);
   font-weight: 600;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 .desk-nav a:hover { background: var(--muted); color: var(--foreground); }
 .desk-nav a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); }
@@ -144,11 +146,12 @@ button:disabled, fieldset:disabled { cursor: default; }
   font-weight: 650;
   line-height: 1.2;
   text-align: center;
+  transition: transform 100ms var(--ease-out);
 }
 button:not(:disabled):active, .desk-button:is(a):active { transform: scale(.97); }
 .desk-button:disabled { opacity: .63; }
 @media (hover: hover) and (pointer: fine) {
-  .desk-button:not(:focus-visible) { transition: background-color 140ms var(--ease-out); }
+  .desk-button:not(:focus-visible) { transition: background-color 140ms var(--ease-out), transform 100ms var(--ease-out); }
 }
 .button-default { background: var(--primary); color: var(--primary-ink);  }
 .button-default:hover:not(:disabled) { background: var(--primary-hover); }
@@ -234,7 +237,7 @@ button:not(:disabled):active, .desk-button:is(a):active { transform: scale(.97);
 .distribution li > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .chart-track, .call-progress-track { height: 6px; border-radius: var(--radius-pill); background: var(--muted); overflow: hidden; }
 .chart-track { margin-top: 4px; }
-.chart-track span, .call-progress-track span { display: block; height: 100%; border-radius: inherit; transform: scaleX(var(--chart-value)); transform-origin: left; background: var(--primary); }
+.chart-track span, .call-progress-track span { display: block; height: 100%; border-radius: inherit; transform: scaleX(var(--chart-value)); transform-origin: left; background: var(--primary); transition: transform 300ms var(--ease-out); }
 .register { display: grid; }
 .register-row {
   display: grid;
@@ -244,8 +247,10 @@ button:not(:disabled):active, .desk-button:is(a):active { transform: scale(.97);
   padding: 12px;
   border-block-end: 1px solid var(--border);
   overflow-wrap: anywhere;
+  transition: background-color 140ms var(--ease-out);
 }
 .register-row:is(a):hover, .selected-row, .register-row.current-row { background: var(--primary-soft); }
+.register-row.current-row { transition: background-color 200ms var(--ease-out); }
 .call-list-row { border-inline-start: 3px solid transparent; }
 .selected-row { border-inline-start-color: var(--primary); }
 .register-mark time, .register-mark small, .recent-summary > span, .recent-summary > strong { display: block; }
@@ -323,6 +328,7 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
   border-radius: var(--radius);
   text-align: left;
   overflow-wrap: anywhere;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 .appointment-calendar button:hover { background: var(--primary-soft); }
 .appointment-calendar button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: var(--primary-ink); }
@@ -340,7 +346,9 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
   background: var(--surface);
   color: var(--foreground);
   box-shadow: var(--depth-notice);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
+.booking-dialog.closing { opacity: 0; transform: scale(.98); transition-duration: 160ms; }
 .booking-dialog { margin: auto; }
 .booking-dialog::backdrop { background: var(--scrim); }
 .dialog-heading, .dialog-actions { display: flex; justify-content: space-between; gap: 12px; }
@@ -352,7 +360,7 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
 .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .slot-grid label { position: relative; min-width: 0; cursor: pointer; }
 .slot-grid input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.slot-grid label span { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--control); border-radius: var(--radius); }
+.slot-grid label span { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--control); border-radius: var(--radius); transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
 .slot-grid input:checked + span { background: var(--primary); color: var(--primary-ink); }
 .slot-grid input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -379,6 +387,7 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
 .progress-list { display: grid; gap: 8px; margin-top: 16px; color: var(--secondary); }
 .progress-list li { display: flex; align-items: center; gap: 8px; }
 .progress-list li > span:first-child { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--control); border-radius: var(--radius-pill); }
+.progress-list li > span:first-child svg { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), filter 200ms var(--ease-out); }
 .progress-list li:has(svg) > span:first-child { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
 .progress-list [aria-current] { font-weight: 650; color: var(--foreground); }
 .progress-list [aria-current] > span:first-child { border: 5px solid var(--primary); }
@@ -387,7 +396,7 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
 .line-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .line-identity p, .live-state .data-text { color: var(--desk-secondary); font-size: var(--text-small); }
 .line-signal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--desk-edge); color: var(--desk-accent); }
-.line-signal svg { opacity: .75; }
+.line-signal svg { opacity: .75; transition: opacity 200ms var(--ease-out); }
 .line-signal.signal-active svg { opacity: 1; }
 .live-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .live-transcript { display: grid; align-content: start; min-height: 280px; max-height: 408px; padding: 20px; overflow: auto; overscroll-behavior: contain; }
@@ -400,7 +409,11 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
 .transcript-intent { margin-bottom: 4px; }
 .citation { display: block; width: fit-content; margin-block: 4px; color: var(--primary); font-weight: 650; }
 .escalation-note { padding-inline-start: 12px; border-inline-start: 2px solid var(--danger); }
+.live-transcript .transcript-turn { transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
 .reply-pending { padding-top: 12px; }
+.typing-dots { display: inline-flex; gap: 3px; margin-inline-start: 2px; }
+.typing-dots span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: typing-pulse 1.2s linear infinite; }
+@keyframes typing-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 .caller-form, .conversation-footer { padding: 12px 20px; border-top: 1px solid var(--border); }
 .caller-form > div { display: flex; align-items: start; gap: 8px; }
 .offered-slots { display: flex; flex-wrap: wrap; min-width: 0; gap: 8px; margin-bottom: 12px; }
@@ -428,11 +441,28 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 17px; blo
 .settings-detail dd { overflow-wrap: anywhere; }
 .settings-row .desk-button, .settings-row .field-error { margin-top: 12px; }
 .desk-toasts { position: fixed; z-index: 5; inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto; display: grid; gap: 8px; width: min(352px, calc(100% - 32px)); }
-.desk-toast { display: flex; align-items: start; gap: 8px; padding: 12px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); box-shadow: var(--depth-notice); }
+.desk-toast { display: flex; align-items: start; gap: 8px; padding: 12px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); box-shadow: var(--depth-notice); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.desk-toast.leaving { opacity: 0; transform: translateY(8px); transition-duration: 160ms; }
 .desk-toast > svg { margin-top: 4px; color: var(--primary); }
 .desk-toast .toast-error { color: var(--danger); }
 .desk-toast button { flex: none; margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); }
 .desk-toast button:hover { background: var(--muted); }
+
+.booking-groups, .calendar-ledger, .selected-day, .result-section { transition: opacity 180ms var(--ease-out); }
+
+/* Enter states. Each rule below animates one state change and nothing else:
+   a toast arriving, a dialog opening, a bar rendering its value, a transcript
+   turn landing, a check marking a step done, a view changing. All use
+   transform and opacity only, and the reduced-motion block at the end of this
+   file switches every one of them off. */
+@starting-style {
+  .desk-toast { opacity: 0; transform: translateY(8px); }
+  .booking-dialog { opacity: 0; transform: scale(.98); }
+  .chart-track span, .call-progress-track span { transform: scaleX(0); }
+  .live-transcript .transcript-turn { opacity: 0; transform: translateY(4px); }
+  .progress-list li > span:first-child svg { opacity: 0; transform: scale(.25); filter: blur(4px); }
+  .booking-groups, .calendar-ledger, .selected-day, .result-section { opacity: 0; }
+}
 
 @media (max-width: 74rem) {
   .appointment-line { grid-template-columns: 52px minmax(0, 1fr); }

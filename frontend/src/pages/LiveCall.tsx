@@ -91,7 +91,7 @@ export default function LiveCall() {
   const [elapsed, setElapsed] = useState(0)
   const [result, setResult] = useState<EndCallResult | null>(null)
   const [copied, setCopied] = useState(false)
-  const { toasts, push, dismiss } = useToast()
+  const { toasts, leaving, push, dismiss } = useToast()
   const transcript = useRef<HTMLDivElement>(null)
   const composer = useRef<HTMLInputElement>(null)
   const sessionRef = useRef<Session | null>(null)
@@ -274,7 +274,7 @@ export default function LiveCall() {
 
   return (
     <>
-      <Toasts toasts={toasts} onDismiss={dismiss} />
+      <Toasts toasts={toasts} leaving={leaving} onDismiss={dismiss} />
       <PageHeading title="Live call" description="Practice a scenario or type as the caller." />
       <div className="live-grid">
         <div className="live-controls">
@@ -322,7 +322,7 @@ export default function LiveCall() {
               {messages.length ? <Transcript turns={messages} /> : (
                 <EmptyState title={phase === 'starting' ? 'Connecting to the receptionist…' : phase === 'ending' ? 'Closing the call…' : 'No call in progress'} description={active ? 'The conversation will appear here.' : 'Run a scenario or type your own caller lines.'} />
               )}
-              {typing && <p className="reply-pending muted" role="status">Waiting for the receptionist…</p>}
+              {typing && <p className="reply-pending muted" role="status">Waiting for the receptionist<span className="typing-dots" aria-hidden="true"><span /><span /><span /></span></p>}
             </div>
 
             {active && mode === 'interactive' && (

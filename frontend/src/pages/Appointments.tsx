@@ -32,7 +32,7 @@ export default function Appointments() {
   const { health, now } = useDesk()
   const zone = health?.timezone
   const today = dateKey(now, zone)
-  const { toasts, push, dismiss } = useToast()
+  const { toasts, leaving, push, dismiss } = useToast()
   const [appointments, setAppointments] = useState<Appt[] | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -146,7 +146,7 @@ export default function Appointments() {
 
   return (
     <>
-      <Toasts toasts={toasts} onDismiss={dismiss} />
+      <Toasts toasts={toasts} leaving={leaving} onDismiss={dismiss} />
       {heading}
       {booking && <Suspense fallback={<p className="muted" role="status">Opening booking…</p>}><BookingDialog today={today} onClose={closeBooking} onBooked={(day) => {
         closeBooking()

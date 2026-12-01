@@ -32,6 +32,7 @@ export default function BookingDialog({ today, onClose, onBooked }: {
   const [serviceAttempt, setServiceAttempt] = useState(0)
   const [slotAttempt, setSlotAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [closing, setClosing] = useState(false)
   const selectedService = services?.find((item) => item.name === service)
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(`${today}T12:00:00Z`)
@@ -67,6 +68,12 @@ export default function BookingDialog({ today, onClose, onBooked }: {
     setAvailability(null)
     setAvailabilityError('')
     setErrors((current) => ({ ...current, slot: undefined }))
+  }
+
+  function requestClose() {
+    if (saving.current || closing) return
+    setClosing(true)
+    window.setTimeout(onClose, 160)
   }
 
   async function book(event: FormEvent<HTMLFormElement>) {
@@ -106,10 +113,10 @@ export default function BookingDialog({ today, onClose, onBooked }: {
   }
 
   return (
-    <dialog ref={dialog} className="booking-dialog" aria-labelledby="booking-title" onCancel={(event) => { event.preventDefault(); if (!saving.current) onClose() }}>
+    <dialog ref={dialog} className={`booking-dialog${closing ? ' closing' : ''}`} aria-labelledby="booking-title" onCancel={(event) => { event.preventDefault(); requestClose() }}>
       <header className="dialog-heading">
         <div><h2 id="booking-title">Book an appointment</h2><p>Choose a service and a time, then enter the patient’s details.</p></div>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={onClose} aria-label="Close booking"><X size={20} aria-hidden="true" /></Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={requestClose} aria-label="Close booking"><X size={20} aria-hidden="true" /></Button>
       </header>
       <form ref={form} className="booking-form" onSubmit={(event) => void book(event)} noValidate>
         <div className="booking-fields">
@@ -147,7 +154,7 @@ export default function BookingDialog({ today, onClose, onBooked }: {
         </div>
         {saveError && <p className="field-error" role="alert">{saveError}</p>}
         <footer className="dialog-actions">
-          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose} disabled={busy}>Cancel</Button>
           <Button type="submit" disabled={!availability?.available.length || busy}><CalendarPlus size={17} aria-hidden="true" />{busy ? 'Booking…' : 'Confirm booking'}</Button>
         </footer>
       </form>
