@@ -23,7 +23,7 @@ export default function Settings() {
             {appearances.map(({ value, label, icon: Icon }) => (
               <label key={value}>
                 <span className="theme-label"><input type="radio" name="appearance" value={value} checked={theme === value} onChange={() => setTheme(value)} />
-                  {label}<Icon size={17} aria-hidden="true" />
+                  {label}<Icon size={16} aria-hidden="true" />
                 </span>
               </label>
             ))}

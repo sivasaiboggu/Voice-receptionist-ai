@@ -100,7 +100,7 @@ export default function Calls() {
         <div className="call-filters" role="search" aria-label="Filter calls">
           <label className="search-field">
             <span className="field-label">Search</span>
-            <span><Search size={17} aria-hidden="true" /><input ref={search} type="search" value={query} onChange={(event) => updateFilters({ q: event.target.value })} placeholder="Caller, summary or transcript" /></span>
+            <span><Search size={16} aria-hidden="true" /><input ref={search} type="search" value={query} onChange={(event) => updateFilters({ q: event.target.value })} placeholder="Search calls" /></span>
           </label>
           <div className="filter-field"><label htmlFor="call-outcome" className="field-label">Outcome</label>
             <select id="call-outcome" value={outcome} onChange={(event) => updateFilters({ outcome: event.target.value === 'all' ? null : event.target.value })}>

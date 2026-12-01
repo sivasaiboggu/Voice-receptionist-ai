@@ -36,6 +36,21 @@ function Distribution({ calls, field }: { calls: Call[]; field: 'outcome' | 'sen
   )
 }
 
+function ShareList({ calls, field }: { calls: Call[]; field: 'outcome' | 'sentiment' }) {
+  const counts = countBy(calls, field)
+  if (!counts.length) return <p className="muted chart-empty">No calls to count yet.</p>
+  return (
+    <ul className="share-list">
+      {counts.map(([label, count]) => (
+        <li key={label}>
+          <span className="share-label">{recordLabel(label)}</span>
+          <span className="data-text">{formatNumber(count)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function Overview() {
   const { health, now } = useDesk()
   const zone = health?.timezone
@@ -52,7 +67,7 @@ export default function Overview() {
 
   const heading = (
     <PageHeading title="Front desk" description="Review today’s appointments and recent calls.">
-      <Link className="desk-button button-outline" to="/live"><Headphones size={17} aria-hidden="true" />Run a practice call</Link>
+      <Link className="desk-button button-outline" to="/live"><Headphones size={16} aria-hidden="true" />Run a practice call</Link>
     </PageHeading>
   )
 
@@ -79,10 +94,35 @@ export default function Overview() {
         <section className="ruled-section schedule-section">
           <header className="ledger-heading">
             <div>
-              <h2>Today’s appointments</h2>
-              <p>{formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' }, zone)}</p>
+              <p className="ledger-kicker">Today's appointments</p>
+              <h2 className="ledger-date"><span className="ledger-weekday">{formatDate(now, { weekday: 'long' }, zone)}</span>{formatDate(now, { day: 'numeric', month: 'long' }, zone)}</h2>
             </div>
-            <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={17} aria-hidden="true" />View appointments</Link>
+            <svg className="desk-sprig" viewBox="0 0 120 96" aria-hidden="true">
+              <defs>
+                <g id="cosmos">
+                  <g fill="var(--bloom)">
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(45)" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(90)" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(135)" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(180)" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(225)" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(270)" />
+                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(315)" />
+                  </g>
+                  <circle r="4" fill="var(--warning)" />
+                </g>
+              </defs>
+              <path d="M56 96 C54 72 44 54 34 40" fill="none" stroke="var(--leaf)" strokeWidth="2" />
+              <path d="M62 96 C64 68 72 48 82 36" fill="none" stroke="var(--leaf)" strokeWidth="2" />
+              <path d="M60 96 C62 78 76 66 96 58" fill="none" stroke="var(--leaf)" strokeWidth="2" />
+              <ellipse cx="46" cy="70" rx="9" ry="4" fill="var(--leaf)" transform="rotate(-32 46 70)" />
+              <ellipse cx="76" cy="72" rx="9" ry="4" fill="var(--leaf)" transform="rotate(28 76 72)" />
+              <use href="#cosmos" transform="translate(32 28) scale(0.9)" />
+              <use href="#cosmos" transform="translate(82 24)" />
+              <use href="#cosmos" transform="translate(98 48) scale(0.75)" />
+            </svg>
+            <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={16} aria-hidden="true" />View appointments</Link>
           </header>
           <div className="ledger-meta">
             <span>{formatNumber(todayAppointments.length)} booked</span>
@@ -146,7 +186,7 @@ export default function Overview() {
 
         <section className="ruled-section sentiment-section">
           <SectionHeading title="How callers felt" note={chartNote} />
-          <Distribution calls={calls} field="sentiment" />
+          <ShareList calls={calls} field="sentiment" />
         </section>
       </div>
     </>

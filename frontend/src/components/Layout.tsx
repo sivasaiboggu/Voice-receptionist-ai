@@ -99,7 +99,7 @@ export default function Layout() {
         <nav aria-label="Primary" className="desk-nav">
           {nav.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end>
-              <Icon size={17} strokeWidth={2} aria-hidden="true" /><span>{label}</span>
+              <Icon size={16} strokeWidth={2} aria-hidden="true" /><span>{label}</span>
             </NavLink>
           ))}
         </nav>

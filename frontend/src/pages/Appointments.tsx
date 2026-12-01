@@ -131,7 +131,7 @@ export default function Appointments() {
 
   const heading = (
     <PageHeading title="Appointments" description="Review bookings by date.">
-      <Button ref={bookingButton} disabled={!appointments} onClick={() => setBooking(true)}><CalendarPlus size={17} aria-hidden="true" />Book appointment</Button>
+      <Button ref={bookingButton} disabled={!appointments} onClick={() => setBooking(true)}><CalendarPlus size={16} aria-hidden="true" />Book appointment</Button>
     </PageHeading>
   )
   if (error) return <>{heading}<LoadError title="Could not load appointments" message={error} retry={() => { setError(''); setAttempt(attempt + 1) }} /></>

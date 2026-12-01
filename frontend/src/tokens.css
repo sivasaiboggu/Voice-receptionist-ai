@@ -40,16 +40,20 @@
   --desk-ink: var(--grey-900);
   --desk-secondary: var(--grey-600);
   --desk-edge: var(--teal-700);
-  --desk-hover: #e7e2d3;
+  --desk-hover: var(--grey-100);
   --desk-accent: var(--teal-700);
+  --bloom: #8a4a3e;
+  --leaf: #5f6f4e;
   --plate: var(--grey-100);
   --scrim: rgb(35 33 30 / .55);
   --depth-notice: 0 12px 36px rgb(35 33 30 / .24);
 
   --font-body: 'Sora Variable', system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-script: 'Pinyon Script', cursive;
   --text-caption: .75rem;
   --text-data: .8125rem;
-  --text-status: .84375rem;
+  --text-status: .875rem;
   --text-label: .9375rem;
   --text-intro: clamp(1rem, .94rem + .23vw, 1.125rem);
   --text-calendar: clamp(1rem, .9rem + .4vw, 1.35rem);
@@ -69,7 +73,7 @@
   --radius-pill: 999px;
   --measure: 68ch;
   --shell-width: 1504px;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -95,8 +99,10 @@
   --desk-ink: #f5f1e8;
   --desk-secondary: #b3aa9c;
   --desk-edge: #5eead4;
-  --desk-hover: #3a352d;
+  --desk-hover: var(--muted);
   --desk-accent: #5eead4;
+  --bloom: #d69a8a;
+  --leaf: #9aa98a;
   --plate: #2e2a24;
   --scrim: rgb(10 9 8 / .66);
   color-scheme: dark;

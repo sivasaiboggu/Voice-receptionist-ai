@@ -155,7 +155,7 @@ export default function BookingDialog({ today, onClose, onBooked }: {
         {saveError && <p className="field-error" role="alert">{saveError}</p>}
         <footer className="dialog-actions">
           <Button variant="outline" onClick={requestClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" disabled={!availability?.available.length || busy}><CalendarPlus size={17} aria-hidden="true" />{busy ? 'Booking…' : 'Confirm booking'}</Button>
+          <Button type="submit" disabled={!availability?.available.length || busy}><CalendarPlus size={16} aria-hidden="true" />{busy ? 'Booking…' : 'Confirm booking'}</Button>
         </footer>
       </form>
     </dialog>
