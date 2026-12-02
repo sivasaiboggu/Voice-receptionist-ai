@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Voice Receptionist</title>
+<style>
+  /* Built with the voice-receptionist-ai-brand skill, wave 8 rework
+     test page: top bar shell, morning band, pill buttons, 20px panels. */
+  :root {
+    --paper: #FCFAF6; --surface: #FFFFFF; --muted: #F0EFE8;
+    --ink: #23211E; --secondary: #6F6A61; --border: #E8E2D6;
+    --teal: #0F766E; --teal-hover: #0B5E57; --teal-soft: #E3F0EE;
+    --bloom: #8A4A3E; --leaf: #5F6F4E;
+    --morning-light: rgb(255 238 196 / .55);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font-family: 'Sora Variable', system-ui, sans-serif; line-height: 1.5;
+    font-variant-numeric: tabular-nums; }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex;
+    align-items: center; gap: 24px; min-height: 68px;
+    padding: 8px clamp(20px, 3.3vw, 48px); background: var(--surface);
+    border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; flex: none; }
+  .mark { width: 36px; height: 36px; border-radius: 8px; background: var(--teal);
+    color: #fff; display: grid; place-items: center; font-weight: 600; }
+  .brand strong { display: block; font-size: 1.25rem; line-height: 1.1; }
+  .brand span { display: block; color: var(--secondary); font-size: .75rem; margin-top: 4px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; margin-inline: auto; }
+  nav a { padding: 8px 16px; border-radius: 999px; color: var(--secondary);
+    font-weight: 600; text-decoration: none; min-height: 44px;
+    display: inline-flex; align-items: center; }
+  nav a:hover { background: var(--muted); color: var(--ink); }
+  nav a[aria-current="page"] { background: var(--teal); color: #fff; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: clamp(24px, 3vw, 40px) clamp(20px, 3.3vw, 48px) 64px; }
+  .plate { position: relative; margin-top: 8px; padding: 32px; overflow: hidden;
+    border-radius: 20px; background: var(--muted); min-height: 360px;
+    display: flex; align-items: end; }
+  .plate::before { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(140% 120% at 85% 0%, var(--morning-light), transparent 72%); }
+  .plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .plate > div { position: relative; z-index: 1; }
+  .kicker { color: var(--secondary); font-size: .875rem; font-weight: 600; margin: 0; }
+  .weekday { display: block; font-family: 'Pinyon Script', cursive; color: var(--bloom);
+    font-size: 1.875rem; line-height: 1.1; }
+  .date { margin: 4px 0 0; font-family: 'Newsreader Variable', Georgia, serif;
+    font-size: clamp(2.5rem, 1.9rem + 2.4vw, 4.25rem); font-weight: 500; line-height: 1.15; }
+  .sprig { position: absolute; top: 24px; right: 32px; width: 128px; height: 102px; z-index: 1; }
+  .plate p.lede { margin: 16px 0 0; max-width: 68ch; }
+  section { margin-top: 24px; padding: clamp(20px, 2.5vw, 32px);
+    border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+  h2 { font-size: 1.5rem; margin: 0 0 8px; }
+  p { margin: 0; max-width: 68ch; }
+  p + p { margin-top: 8px; }
+  ol { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+  ol li strong { display: block; font-size: 1.125rem; }
+  ol li span { color: var(--secondary); }
+  a { color: var(--teal); font-weight: 600; }
+  .button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px;
+    border-radius: 999px; background: var(--teal); color: #fff; text-decoration: none; }
+  .button:hover { background: var(--teal-hover); }
+  footer { color: var(--secondary); font-size: .875rem; padding-top: 24px; }
+  @media (max-width: 40rem) {
+    .topbar { flex-wrap: wrap; padding: 12px 16px; }
+    nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; }
+    nav a { flex: none; }
+    .plate { min-height: 300px; padding: 24px 16px; }
+    .sprig { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">R</span>
+    <div><strong>Reception</strong><span>Sunrise Dental Clinic</span></div>
+  </div>
+  <nav aria-label="Primary">
+    <a href="/">Front desk</a>
+    <a href="/appointments">Appointments</a>
+    <a href="/calls">Calls</a>
+    <a href="/live">Live call</a>
+    <a href="/settings">Settings</a>
+  </nav>
+</header>
+<div class="wrap">
+  <div class="plate">
+    <canvas id="lines" aria-hidden="true"></canvas>
+    <div>
+      <p class="kicker">About the front desk</p>
+      <h1 class="date"><span class="weekday">Wednesday</span>2 December</h1>
+      <p class="lede">Voice Receptionist answers the clinic phone, books
+      appointments, and lays the day out as one clear list, so the person
+      at the desk always knows what comes next.</p>
+    </div>
+    <svg class="sprig" viewBox="0 0 120 96" aria-hidden="true">
+      <defs><g id="cosmos"><g fill="#8A4A3E">
+        <ellipse cx="0" cy="-10" rx="5" ry="10" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(45)" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(90)" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(135)" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(180)" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(225)" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(270)" />
+        <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(315)" />
+      </g><circle r="4" fill="#7A5A12" /></g></defs>
+      <path d="M56 96 C54 72 44 54 34 40" fill="none" stroke="#5F6F4E" stroke-width="2" />
+      <path d="M62 96 C64 68 72 48 82 36" fill="none" stroke="#5F6F4E" stroke-width="2" />
+      <path d="M60 96 C62 78 76 66 96 58" fill="none" stroke="#5F6F4E" stroke-width="2" />
+      <path d="M58 96 C56 82 42 74 28 66" fill="none" stroke="#5F6F4E" stroke-width="2" />
+      <use href="#cosmos" transform="translate(32 28) scale(0.9)" />
+      <use href="#cosmos" transform="translate(82 24)" />
+      <use href="#cosmos" transform="translate(98 48) scale(0.75)" />
+      <use href="#cosmos" transform="translate(24 56) scale(0.65)" />
+    </svg>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <p>A caller rings, the receptionist listens, and the clinic gets a
+    booking on the list, a message for the caller, and a note when a
+    person needs to step in. Pain, emergencies, and requests to speak
+    to a human go straight to the clinic.</p>
+  </section>
+
+  <section>
+    <h2>How a call becomes a booking</h2>
+    <ol>
+      <li><strong>The phone rings</strong><span>The receptionist answers, listens, and checks what the caller needs.</span></li>
+      <li><strong>A time is offered</strong><span>The first opening that fits is offered, and the caller’s name is taken.</span></li>
+      <li><strong>Booked in</strong><span>The booking lands on today’s list, and the caller gets a message to confirm.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Visit</h2>
+    <p>Sunrise Dental Clinic answers calls in the morning and books
+    appointments through the day.</p>
+    <p style="margin-top: 16px;"><a class="button" href="/">Back to the front desk</a></p>
+  </section>
+
+  <footer>Built with the voice-receptionist-ai-brand skill. Morning
+  lines seed 20261202, 96 lines arcing around the morning sun. No
+  photograph stands in for the clinic.</footer>
+</div>
+<script>
+  // Morning Lines, seed 20261202, from the brand skill. One still
+  // drawing: no animation loop on this quiet page. Lines arc around
+  // the morning sun at the top right of the band.
+  (function () {
+    var canvas = document.getElementById('lines');
+    var ctx = canvas.getContext('2d');
+    var host = canvas.parentElement;
+    var seed = 20261202;
+    function mulberry32(s) {
+      var v = s >>> 0;
+      return function () {
+        v = (v + 0x6d2b79f5) >>> 0;
+        var t = v;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function draw() {
+      var w = host.clientWidth, h = host.clientHeight;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var random = mulberry32(seed);
+      var palette = ['#0F766E', '#5F6F4E', '#B98A2F'];
+      var sunX = w * 0.82, sunY = h * 0.1;
+      var sunReach = Math.max(w, h) * 0.55;
+      for (var i = 0; i < 96; i++) {
+        var x = random() < 0.6 ? 0 : random() * w;
+        var y = random() * h;
+        ctx.strokeStyle = palette[Math.floor(random() * palette.length)];
+        ctx.globalAlpha = 0.16 + random() * 0.14;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (var step = 0; step < 70; step++) {
+          var angle = Math.sin(y * 0.008 + seed * 0.001) * 0.45 +
+            Math.sin((x + y) * 0.002) * 0.25;
+          var sunDx = x - sunX, sunDy = y - sunY;
+          var sunDist = Math.hypot(sunDx, sunDy);
+          if (sunDist < sunReach) {
+            var pull = (1 - sunDist / sunReach) * 0.6;
+            var tangent = Math.atan2(sunDy, sunDx) + Math.PI / 2;
+            var blendX = Math.cos(angle) * (1 - pull) + Math.cos(tangent) * pull;
+            var blendY = Math.sin(angle) * (1 - pull) + Math.sin(tangent) * pull;
+            angle = Math.atan2(blendY, blendX);
+          }
+          x += Math.cos(angle) * 6;
+          y += Math.sin(angle) * 6;
+          if (x < -8 || x > w + 8 || y < -8 || y > h + 8) break;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    draw();
+    window.addEventListener('resize', draw);
+  })();
+</script>
+</body>
+</html>

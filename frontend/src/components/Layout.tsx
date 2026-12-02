@@ -86,15 +86,12 @@ export default function Layout() {
   return (
     <div className="desk-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <aside className="desk-rail">
+      <header className="desk-topbar">
         <div className="desk-brand">
           <Link to="/">
             <span className="brand-mark"><Phone size={19} aria-hidden="true" /></span>
             <span><strong>Reception</strong><small>Sunrise Dental Clinic</small></span>
           </Link>
-          <Button className="mobile-theme" variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
-            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-          </Button>
         </div>
         <nav aria-label="Primary" className="desk-nav">
           {nav.map(({ to, label, icon: Icon }) => (
@@ -103,21 +100,20 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="desk-rail-foot" role="status">
-          <ConnectionStatus health={connectionError ? null : health} checking={checking} />
-          {health?.demo_mode && <p>Practice mode</p>}
+        <div className="desk-topbar-right">
+          <span className="desk-date"><CalendarDays size={16} aria-hidden="true" /><span>{date}</span>{zone && <span className="desk-zone data-text" title={zone}>{tzAbbreviation(zone)}</span>}</span>
+          <span className="desk-rail-foot" role="status">
+            <ConnectionStatus health={connectionError ? null : health} checking={checking} />
+            {health?.demo_mode && <p>Practice mode</p>}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
+            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            <span className="theme-label-text">Switch to {themeTarget} theme</span>
+          </Button>
         </div>
-      </aside>
+      </header>
 
       <div className="desk-body">
-        <header className="desk-top">
-          <div className="desk-date"><CalendarDays size={16} aria-hidden="true" /><span>{date}</span>{zone && <span className="desk-zone data-text" title={zone}>{tzAbbreviation(zone)}</span>}</div>
-          {health?.demo_mode && <span className="mobile-demo muted">Practice</span>}
-          <Button className="desktop-theme" variant="outline" size="sm" onClick={() => setTheme(themeTarget)} aria-label={`Switch to ${themeTarget} theme`}>
-            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            <span>Switch to {themeTarget} theme</span>
-          </Button>
-        </header>
         <main className="desk-main" id="main-content" ref={main} tabIndex={-1}>
           <div key={pathname} className="desk-view"><Outlet context={desk} /></div>
         </main>

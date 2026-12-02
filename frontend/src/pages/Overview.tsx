@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { CalendarDays, ChevronRight, Headphones } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, type Appt, type Call, type Stats } from '../lib/api'
@@ -6,6 +6,9 @@ import { callDate, clockTime, dateKey, formatDate, formatNumber, recordLabel, tz
 import { EmptyState, LoadError, LoadingRows, PageHeading, SectionHeading } from '../components/Desk'
 import { useDesk } from '../components/Layout'
 import { Badge } from '../components/ui/badge'
+import MorningLines from '../components/MorningLines'
+
+const DeskOrb = lazy(() => import('../components/DeskOrb'))
 
 type OverviewData = { calls: Call[]; stats: Stats; appointments: Appt[] }
 
@@ -92,10 +95,13 @@ export default function Overview() {
       {heading}
       <div className="overview-grid">
         <section className="ruled-section schedule-section">
-          <header className="ledger-heading">
-            <div>
+          <div className="morning-band">
+            <MorningLines />
+            <div className="band-copy">
               <p className="ledger-kicker">Today's appointments</p>
               <h2 className="ledger-date"><span className="ledger-weekday">{formatDate(now, { weekday: 'long' }, zone)}</span>{formatDate(now, { day: 'numeric', month: 'long' }, zone)}</h2>
+              <p className="band-meta"><span>{formatNumber(todayAppointments.length)} booked</span><span>{zone ? tzAbbreviation(zone) : 'Clinic local time'}</span></p>
+              <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={16} aria-hidden="true" />View appointments</Link>
             </div>
             <svg className="desk-sprig" viewBox="0 0 120 96" aria-hidden="true">
               <defs>
@@ -125,16 +131,13 @@ export default function Overview() {
               <use href="#cosmos" transform="translate(98 48) scale(0.75)" />
               <use href="#cosmos" transform="translate(24 56) scale(0.65)" />
             </svg>
-            <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={16} aria-hidden="true" />View appointments</Link>
-          </header>
-          <div className="ledger-meta">
-            <span>{formatNumber(todayAppointments.length)} booked</span>
-            <span>{zone ? tzAbbreviation(zone) : 'Clinic local time'}</span>
           </div>
+          <div className="day-ledger">
           {todayAppointments.length ? (
-            <ul className="register">
+            <ul className="register time-rail">
               {todayAppointments.map((booking) => (
                 <li key={booking.id} className={`register-row appointment-line${booking.id === next?.id ? ' current-row' : ''}`}>
+                  <span className="time-rail-dot" aria-hidden="true" />
                   <div className="register-mark"><time className="data-text" dateTime={booking.slot.replace(' ', 'T')}>{booking.slot.slice(11, 16)}</time>{booking.id === next?.id && <span>Next</span>}</div>
                   <div><strong>{booking.patient_name}</strong><div className="muted">{booking.service}</div></div>
                   {booking.phone && <span className="appointment-phone muted">{booking.phone}</span>}
@@ -142,6 +145,7 @@ export default function Overview() {
               ))}
             </ul>
           ) : <EmptyState title="Nothing booked today" description="New bookings for today will appear here." />}
+          </div>
         </section>
 
         <section className="overview-figures desk-sheet" aria-labelledby="desk-totals">
@@ -192,6 +196,9 @@ export default function Overview() {
           <ShareList calls={calls} field="sentiment" />
         </section>
       </div>
+      <Suspense fallback={<section className="orb-section" aria-labelledby="orb-heading"><h2 id="orb-heading">How a call becomes a booking</h2><p className="muted reading">The morning sun loads here.</p></section>}>
+        <DeskOrb />
+      </Suspense>
     </>
   )
 }

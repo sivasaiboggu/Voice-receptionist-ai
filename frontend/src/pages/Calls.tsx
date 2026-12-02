@@ -136,7 +136,7 @@ export default function Calls() {
                 selection.set('call', String(call.id))
                 return (
                   <li key={call.id}>
-                    <Link className={`register-row call-list-row${selected ? ' selected-row' : ''}${selected && callId === null ? ' auto-selected' : ''}`} to={`?${selection}`}
+                    <Link className={`register-row call-list-row${selected ? ' selected-row' : ''}${selected && callId === null ? ' auto-selected' : ''}${call.escalated ? ' call-escalated' : call.outcome === 'booked' ? ' call-booked' : ''}`} to={`?${selection}`}
                       onClick={(event) => { lastSelection.current = event.currentTarget }} aria-current={selected && callId !== null ? 'true' : undefined}>
                       <span className="register-mark data-text muted">{time && <time dateTime={time.toISOString()}>{clockTime(time, zone)}<small>{formatDate(time, { day: 'numeric', month: 'short' }, zone)}</small></time>}</span>
                       <div className="call-list-summary"><strong>{call.caller}</strong><p className="muted">{call.summary}</p><span className="call-list-outcome">{recordLabel(call.outcome)}</span><CallFlags call={call} /></div>
