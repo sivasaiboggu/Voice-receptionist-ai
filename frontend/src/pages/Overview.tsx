@@ -116,11 +116,14 @@ export default function Overview() {
               <path d="M56 96 C54 72 44 54 34 40" fill="none" stroke="var(--leaf)" strokeWidth="2" />
               <path d="M62 96 C64 68 72 48 82 36" fill="none" stroke="var(--leaf)" strokeWidth="2" />
               <path d="M60 96 C62 78 76 66 96 58" fill="none" stroke="var(--leaf)" strokeWidth="2" />
+              <path d="M58 96 C56 82 42 74 28 66" fill="none" stroke="var(--leaf)" strokeWidth="2" />
               <ellipse cx="46" cy="70" rx="9" ry="4" fill="var(--leaf)" transform="rotate(-32 46 70)" />
               <ellipse cx="76" cy="72" rx="9" ry="4" fill="var(--leaf)" transform="rotate(28 76 72)" />
+              <ellipse cx="40" cy="80" rx="8" ry="4" fill="var(--leaf)" transform="rotate(-18 40 80)" />
               <use href="#cosmos" transform="translate(32 28) scale(0.9)" />
               <use href="#cosmos" transform="translate(82 24)" />
               <use href="#cosmos" transform="translate(98 48) scale(0.75)" />
+              <use href="#cosmos" transform="translate(24 56) scale(0.65)" />
             </svg>
             <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={16} aria-hidden="true" />View appointments</Link>
           </header>

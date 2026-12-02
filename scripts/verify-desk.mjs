@@ -129,6 +129,9 @@ async function auditRoutes() {
   }
 }
 
+// Wave 7: the flow labels below match the current UI. The script used to
+// wait for "Talk to the agent", "Retry call log", "Appointment booked" and
+// "Yes, cancel", which the interface no longer says.
 async function flows() {
   const page = await newPage(mobile, 'light')
   await open(page, '/live', 'Live call')
@@ -138,7 +141,7 @@ async function flows() {
     await route.fetch()
     await route.abort()
   }, { times: 1 })
-  await page.getByRole('button', { name: 'Talk to the agent' }).click()
+  await page.getByRole('button', { name: 'Start a practice call' }).click()
   const input = page.getByLabel('Caller message')
   await input.fill('I would like to book a teeth cleaning appointment')
   await input.press('Enter')
@@ -149,7 +152,7 @@ async function flows() {
   await page.getByRole('log').getByText(/Booked: Teeth cleaning for Browser Patient/).waitFor()
   await audit(page, 'interactive-live/390/light')
   await page.getByRole('button', { name: 'End call' }).click()
-  await page.getByRole('button', { name: 'Retry call log' }).click()
+  await page.getByRole('button', { name: 'Retry saving the call' }).click()
   await page.getByRole('heading', { name: 'Call summary' }).waitFor()
   await audit(page, 'completed-live/390/light')
   await page.getByRole('link', { name: 'Open in call log' }).click()
@@ -181,10 +184,10 @@ async function flows() {
     await booking.getByRole('radio').first().check()
   }
   await booking.getByRole('button', { name: 'Confirm booking' }).click()
-  await page.getByText('Appointment booked', { exact: true }).waitFor()
+  await page.getByText('You are booked in', { exact: true }).waitFor()
   const appointment = page.locator('.selected-day li').filter({ hasText: 'Calendar Patient' })
   await appointment.getByRole('button', { name: 'Cancel appointment' }).click()
-  await appointment.getByRole('button', { name: 'Yes, cancel' }).click()
+  await appointment.getByRole('button', { name: 'Cancel appointment' }).click()
   await appointment.getByText('Cancelled', { exact: true }).waitFor()
   await page.context().close()
   console.log('Browser flows passed: interactive booking, end retry, call log, desk booking, slot conflict, cancellation.')

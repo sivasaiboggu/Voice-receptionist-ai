@@ -208,31 +208,33 @@ button:not(:disabled):active, .desk-button:is(a):active { transform: scale(.97);
   justify-content: space-between;
   align-items: end;
   gap: 16px;
-  min-height: 144px;
+  min-height: 172px;
   padding: 24px;
   border-radius: var(--radius-inset) var(--radius-inset) 0 0;
 }
 /* Morning light: one slow drift across the day plate that settles by the
    sprig. Runs once on load, then stays still. The base styles are the
-   settled state, so reduced motion and frozen screenshots still show it. */
+   settled state, so reduced motion and frozen screenshots still show it.
+   The wash is wide enough to read as warm light in the settled state,
+   not just while it moves. */
 .ledger-heading::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--radius-inset) var(--radius-inset) 0 0;
-  background: radial-gradient(120% 100% at 82% 0%, var(--morning-light), transparent 62%);
+  background: radial-gradient(140% 120% at 85% 0%, var(--morning-light), transparent 72%);
   pointer-events: none;
   animation: morning-light 2400ms var(--ease-out) 150ms both;
 }
 @keyframes morning-light {
-  from { opacity: 0; transform: translateX(-28px); }
+  from { opacity: 0; transform: translateX(-56px); }
   to { opacity: 1; transform: translateX(0); }
 }
 .ledger-heading > div, .ledger-heading > a, .ledger-heading > svg:not(.desk-sprig) { position: relative; z-index: 1; }
 .ledger-kicker { color: var(--desk-secondary); font-size: var(--text-small); font-weight: 600; }
 .ledger-date { margin-top: 4px; font-family: var(--font-display); font-size: var(--text-ledger); font-weight: 500; letter-spacing: 0; line-height: 1.15; }
-.ledger-weekday { margin-right: 8px; font-family: var(--font-script); font-size: 1.125em; font-weight: 400; color: var(--bloom); }
-.desk-sprig { position: absolute; top: 8px; right: 24px; z-index: 1; width: 80px; height: 64px; pointer-events: none; }
+.ledger-weekday { display: block; margin-bottom: 2px; font-family: var(--font-script); font-size: clamp(1.5rem, 1.3rem + .6vw, 1.875rem); font-weight: 400; color: var(--bloom); line-height: 1.1; }
+.desk-sprig { position: absolute; top: 8px; right: 24px; z-index: 1; width: 96px; height: 76px; pointer-events: none; }
 .ledger-link { color: var(--primary); border-color: var(--control); background: transparent; }
 .ledger-link:hover { background: var(--desk-hover); }
 .ledger-meta {
@@ -427,7 +429,19 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 16px; blo
 .progress-list [aria-current] { font-weight: 600; color: var(--foreground); }
 .progress-list [aria-current] > span:first-child { border: 5px solid var(--primary); }
 .live-conversation { min-width: 0; display: grid; gap: 16px; }
-.live-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-radius: var(--radius-inset) var(--radius-inset) 0 0; padding: 20px; }
+.live-heading { position: relative; display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-radius: var(--radius-inset) var(--radius-inset) 0 0; padding: 20px; }
+/* The same morning light as the day plate, settling by the line signal.
+   One moment shared by the two plate headers, not a second moment. */
+.live-heading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-inset) var(--radius-inset) 0 0;
+  background: radial-gradient(140% 120% at 85% 0%, var(--morning-light), transparent 72%);
+  pointer-events: none;
+  animation: morning-light 2400ms var(--ease-out) 150ms both;
+}
+.live-heading > * { position: relative; z-index: 1; }
 .line-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .line-identity p, .live-state .data-text { color: var(--desk-secondary); font-size: var(--text-small); }
 .line-signal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--desk-edge); color: var(--desk-accent); }
@@ -548,7 +562,7 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 16px; blo
   .desk-nav a { justify-content: center; padding: 8px 4px; }
   .desk-nav a[aria-current="page"] { border-radius: var(--radius) var(--radius) 0 0; }
   .desk-rail-foot, .desktop-theme.desk-button { display: none; }
-  .mobile-demo { display: inline; font-size: var(--text-small); }
+  .mobile-demo { display: inline; flex: none; font-size: var(--text-small); overflow-wrap: normal; white-space: nowrap; }
   .mobile-theme.desk-button { display: inline-flex; background: var(--surface); border-color: var(--control); color: var(--foreground); }
   .mobile-theme.desk-button:hover { background: var(--muted); }
 }
