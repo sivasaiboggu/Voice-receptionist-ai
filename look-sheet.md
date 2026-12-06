@@ -1,13 +1,13 @@
 # Look Sheet: voice-receptionist-ai
 
-Signature Studio, wave 7. This file is the design authority for this
+Wave 11, redesign with Emil. This file is the design authority for this
 project. Everything in the interface obeys it.
 
 ## Signature Idea
 
-This product feels like a clinic front desk on a bright morning, so
-everything looks and moves like warm paper, soft charcoal ink and slow
-morning light across the day's list.
+This product feels like the switchboard on a clinic front desk: one
+warm line runs through the day, a caller's voice draws itself along it
+in walnut ink, and the desk answers back in plain words.
 
 ## Step 1. Know the product
 
@@ -22,144 +22,171 @@ morning light across the day's list.
 
 ## Step 2. Signature Idea
 
-Three ideas were considered. The morning desk won because a stranger
-could draw it: paper, ink, one teal, light across the list. The other
-two, a call centre console and a plain calendar, could belong to any
-product, so they were thrown away.
+Three ideas were considered. The switchboard line won because a stranger
+could draw it: warm paper, walnut ink, one line with the day on it. The
+other two, a call centre console and a plain calendar, could belong to
+any product, so they were thrown away.
 
 ## Color
 
-- Paper #FCFAF6, the page.
-- Ink #23211E, the text.
-- Clinic teal #0F766E, the one accent. Hover #0B5E57, soft wash #E3F0EE.
-- Bloom rose #8A4A3E, used only for the script weekday and the cosmos
-  blooms on the day plate. Dark theme #D69A8A.
-- Leaf sage #5F6F4E, used only for the cosmos stems and leaves. Dark
-  theme #9AA98A.
-- Morning light rgb(255 238 196 / .55) in light, rgb(255 214 140 / .16)
-  in dark. Decorative only, inside the plate headers.
-- Muted text #6F6A61, hairline #E8E2D6, tint #F0EFE8, danger #9C3D34,
-  warning #7A5A12. Dark theme warms the same ramp.
+- Paper #FAF5EC, the page. Surface #FFFDF8, the sheets. Muted fill
+  #F1EAD9, the day plate and selected panels. Hairline #E7DDCB.
+- Ink #26211A, the text. Secondary text #6E675A.
+- Walnut #6E4A2F, the one accent. Hover #57391F, soft wash #F1E6D5,
+  deep walnut #3A2A1C.
+- Danger #9C3D34, warning #7A5A12. No other status colors.
+- Dark theme: page #211A14, surface #2A221A, muted #382F24, text
+  #F4EDE0, secondary #B8AC97, primary tan #D9A878, hover #E8BC8C,
+  primary ink #3A2A1C, soft wash #3D2F1F.
+- The line: quiet bars in hairline, live bars in walnut (tan in dark).
 - No violet, no lavender, no purple to blue glow, no rainbow gradient.
-  The morning light is one warm radial wash, not a gradient fill.
+  No photos in this wave.
 
 ## Type
 
-- Sora Variable for the interface, self hosted woff2.
-- Newsreader Variable for the day plate date only.
-- Pinyon Script for the weekday word only, set on its own line above
-  the date so the script reads as a display word, not a flourish.
+- Fraunces Variable for display: the day plate date, page and section
+  headings, the brand name, calendar dates. Self hosted woff2.
+- Archivo Variable for the interface and body, self hosted woff2.
 - Weights 400 to 600, no weight above 600. No negative tracking.
   All numerals use tabular figures. Body measure capped at 68ch.
+- The weekday is a small caps Archivo label in walnut, on its own line
+  above the date. No script font anywhere.
 
 ## Shape
 
-- Panels 16px, groups 12px, controls 8px, pills 999px, inset 15px.
-  Nested radii add up. One line style, one shadow style, Lucide icons
-  at 16px, stroke 1.5, stroke 2 beside semibold labels.
+- Panels 18px, groups 12px, controls 10px, pills 999px for status tags
+  only. Buttons and nav items are 10px controls, not pills. Inset
+  radii subtract the parent border. One line style, one shadow style,
+  Lucide icons at 16px, stroke 1.5, stroke 2 beside semibold labels.
 - Texture is paper: a flat warm tint on the plate headers, nothing else.
+- The call line bars are 3px wide with 2px rounded ends. The film line
+  is a 2px walnut stroke with a 14px rider dot.
 
 ## Space
 
 - Airy and slow. The day list is one ledger with a time rail down the
-  side. Sections keep their order and their room.
+  side. Sections keep their order and their room. The call line sits
+  on top of the schedule section as a strip with its own caption.
 
 ## Movement personality
 
-Calm and precise. Exactly one easing curve in the project:
-cubic-bezier(0.22, 1, 0.36, 1). Hover 140ms, press 100 to 160ms,
-menus and dialogs 160 to 220ms, page fade 180ms, toast in 200ms and
-out 160ms, distribution bars 300ms, transcript turns 180ms, morning
-light 2400ms once with a 150ms delay. Reduced motion switches every
-animation off, and the base styles are the settled state.
+Warm and responsive. Two easing curves, both from Emil: ease-out
+cubic-bezier(0.23, 1, 0.32, 1) for entrances and hovers, ease-in-out
+cubic-bezier(0.77, 0, 0.175, 1) for the wave settling back. Press
+scale(0.97) over 100 to 160ms. Hover 140ms, gated behind hover and
+fine pointer. Page fade 180ms, toast in 200ms and out 160ms,
+distribution bars 300ms, transcript turns 180ms, wave settle 240ms.
+No 3D spin anywhere. Reduced motion switches every animation off,
+and the base styles are the settled state.
 
 ## The Signature Moment
 
-The day plate on the front desk: a large serif date, the weekday in
-script on its own line above it, and a code drawn cosmos sprig in the
-corner. Slow morning light drifts across the plate once, from the left,
-and settles by the sprig. The same light settles in the conversation
-header on the live call screen, by the line signal, because that header
-is the same kind of plate. That is the same moment carried, not a
-second moment. The supporting moment is the current appointment slot
-washed in soft teal with a teal time and a Next mark. Nothing else
-moves for show.
+The CallLine. On the front desk it plots today as 48 half hour bars
+on a quiet hairline, and the next booking stands tallest. On a live
+call the same line wakes: the bars rise and fall in walnut while the
+caller is on the line, in four phase variants so the wave reads as
+one voice, and when the call ends the bars settle back to the quiet
+line over 240ms. That settle is the dealt moment. The supporting
+moment is the current appointment slot washed in soft walnut with a
+walnut time and a Next mark. Nothing else moves for show.
+
+## The Scroll Film
+
+At the bottom of the front desk, one continuous walnut line draws
+itself as the page scrolls, a rider dot rides it, and three steps
+light up one at a time: The phone rings, A time is offered, Booked
+in. Vanilla JavaScript and SVG only, no Three.js, no GSAP. The film
+is 300svh tall with a sticky stage. The active step shows its heading
+in ink with a filled walnut number; the resting steps keep their
+headings in secondary text with hollow numbers, so every step stays
+readable at 4.5:1 or better. With reduced motion the film rests fully
+drawn with all steps shown. The copy is the same copy the DeskOrb
+film carried, word for word.
 
 ## Step 4. Check against the ledger
 
-Read against ~/workspace/design-ledger.md. The teal accent family is
-shared with secureflow only, and secureflow differs on font, corners,
-movement and hero. Calm and precise is shared with atlas, resumefit
-and leo, and each differs on accent, headline font, corners and hero.
-Sora, the 16/12/8/999 corner set, and the day plate hero belong to
-this project alone. No other row matches this sheet on 2 or more of
-the five checked fields. The ledger row for this project already
-records this idea, so no new row is needed.
+Read against ~/workspace/design-ledger.md. The walnut accent family
+is new: it is not one of the five reds, not teal, rose, plum or
+oxblood. Fraunces is unused anywhere. The 18/12/10 corner set is
+unused. Warm and responsive is unused. The hero, the call line over
+a day plate and ledger, belongs to this project alone. No other row
+matches this sheet on 2 or more of the five checked fields. The
+ledger row for this project is updated to this wave.
 
 ## Contrast, measured
 
 From scripts/contrast-desk.mjs, exit 0. Every text pair is 4.5:1 or
-better. The three rail rows in that script were corrected in wave 7:
-they measured a dark desk rail that this design does not have, so they
-now measure the rail as built, foreground and secondary text on the
-surface, and the selected icon in teal on its soft fill.
+better. The tightest pair is secondary text on a selected panel,
+4.54:1 light.
 
 | Use | Light | Dark | Minimum |
 | --- | ---: | ---: | ---: |
-| Body text on canvas | 15.40:1 | 15.24:1 | 4.5:1 |
-| Body text on panel | 16.06:1 | 13.88:1 | 4.5:1 |
-| Body text on selected panel | 13.74:1 | 10.36:1 | 4.5:1 |
-| Secondary text on canvas | 5.15:1 | 7.48:1 | 4.5:1 |
-| Secondary text on panel | 5.37:1 | 6.81:1 | 4.5:1 |
-| Secondary text on muted fill | 4.66:1 | 5.87:1 | 4.5:1 |
-| Secondary text on selected panel | 4.59:1 | 5.09:1 | 4.5:1 |
-| Primary link on panel | 5.47:1 | 10.57:1 | 4.5:1 |
-| Primary link on selected panel | 4.68:1 | 7.90:1 | 4.5:1 |
-| Primary button label | 5.47:1 | 9.90:1 | 4.5:1 |
-| Hovered primary button label | 7.63:1 | 11.62:1 | 4.5:1 |
-| Control boundary on canvas | 3.60:1 | 4.58:1 | 3:1 |
-| Control boundary on panel | 3.75:1 | 4.17:1 | 3:1 |
-| Focus ring on canvas | 5.25:1 | 11.61:1 | 3:1 |
-| Schedule timezone accent | 5.25:1 | 11.61:1 | 4.5:1 |
-| Positive status | 4.68:1 | 7.90:1 | 4.5:1 |
+| Body text on canvas | 14.71:1 | 14.75:1 | 4.5:1 |
+| Body text on panel | 15.71:1 | 13.44:1 | 4.5:1 |
+| Body text on selected panel | 12.94:1 | 11.10:1 | 4.5:1 |
+| Secondary text on canvas | 5.16:1 | 7.68:1 | 4.5:1 |
+| Secondary text on panel | 5.51:1 | 6.99:1 | 4.5:1 |
+| Secondary text on muted fill | 4.67:1 | 5.87:1 | 4.5:1 |
+| Secondary text on selected panel | 4.54:1 | 5.78:1 | 4.5:1 |
+| Primary link on panel | 7.70:1 | 7.32:1 | 4.5:1 |
+| Primary link on selected panel | 6.34:1 | 6.05:1 | 4.5:1 |
+| Primary button label | 7.70:1 | 6.43:1 | 4.5:1 |
+| Hovered primary button label | 10.28:1 | 7.86:1 | 4.5:1 |
+| Control boundary on canvas | 3.63:1 | 4.36:1 | 3:1 |
+| Control boundary on panel | 3.87:1 | 3.97:1 | 3:1 |
+| Focus ring on canvas | 7.21:1 | 8.03:1 | 3:1 |
+| Schedule timezone accent | 7.21:1 | 8.03:1 | 4.5:1 |
+| Positive status | 6.34:1 | 6.05:1 | 4.5:1 |
 | Caution status | 5.50:1 | 8.12:1 | 4.5:1 |
 | Urgent status | 5.62:1 | 7.41:1 | 4.5:1 |
-| Inline error on panel | 6.71:1 | 8.05:1 | 4.5:1 |
+| Inline error on panel | 6.60:1 | 8.06:1 | 4.5:1 |
 | Destructive button label | 6.71:1 | 7.41:1 | 4.5:1 |
-| Chart bar on track | 4.75:1 | 9.12:1 | 3:1 |
-| Rail label | 16.06:1 | 13.88:1 | 4.5:1 |
-| Rail secondary label | 5.37:1 | 6.81:1 | 4.5:1 |
-| Selected rail icon | 4.68:1 | 7.90:1 | 3:1 |
-| Call console and counter text | 13.93:1 | 12.65:1 | 4.5:1 |
-| Call console secondary text | 4.66:1 | 6.21:1 | 4.5:1 |
-| Call console signal | 4.75:1 | 9.64:1 | 3:1 |
+| Chart bar on track | 6.53:1 | 6.14:1 | 3:1 |
+| Rail label | 15.71:1 | 13.44:1 | 4.5:1 |
+| Rail secondary label | 5.51:1 | 6.99:1 | 4.5:1 |
+| Selected rail icon | 6.34:1 | 6.05:1 | 3:1 |
+| Call console and counter text | 13.32:1 | 12.75:1 | 4.5:1 |
+| Call console secondary text | 4.67:1 | 6.64:1 | 4.5:1 |
+| Call console signal | 6.53:1 | 6.95:1 | 3:1 |
 
-Day plate pairs, measured on the rendered plate: script bloom on the
-plate 5.82:1 light and 6.01:1 dark, serif ink on the plate 13.93:1
-light and 12.65:1 dark, secondary text on the plate 4.66:1 light and
-6.21:1 dark, teal link on the plate 4.75:1 light.
+Day plate pairs, measured on the rendered plate: walnut weekday on
+the plate 6.53:1 light and 6.95:1 dark, serif ink on the plate
+13.32:1 light and 12.75:1 dark, secondary text on the plate 4.67:1
+light and 6.64:1 dark, walnut link on the plate 6.53:1 light. The
+quiet line bars are decorative, 1.12:1 light and 1.33:1 dark on the
+plate, and carry no text. The live line bars are walnut on the page,
+7.21:1 light and 8.03:1 dark.
 
 ## Words
 
 Plain human words only. Headings stay as the page names because the
 verify script waits for them exactly, and the copy already passed
 wave 6 with no exclamation marks, no em dashes, and no hype words.
-No word was changed in wave 7.
+No word was changed in wave 11.
 
-## What wave 7 changed
+## What wave 11 changed
 
-- The weekday stands on its own line above the serif date, larger, so
-  the script word is a display word.
-- The cosmos sprig is larger, 96 by 76, with a fourth bloom and leaf.
-- The morning light wash is wider, so the warm corner reads in the
-  settled state, and the drift travels further, 56px, so the once only
-  movement reads while it runs.
-- The live call conversation header carries the same light, settling
-  by the line signal.
-- The contrast script rail rows now measure the rail as built.
-- The small "Practice" label in the top bar no longer breaks across two
-  lines on a long weekday at 390px. It stays whole and the date wraps
-  instead.
-- The browser check script had four labels the interface no longer says.
-  It now waits for "Start a practice call", "Retry saving the call",
-  "You are booked in" and the second "Cancel appointment".
+- The morning desk becomes the switchboard line: warm paper, walnut
+  ink, one line with the day on it.
+- Fraunces replaces Newsreader for display; Archivo replaces Sora
+  for the interface. Pinyon Script and the cosmos sprig are gone.
+  The weekday is a small caps walnut label, not script.
+- DeskOrb and MorningLines are deleted. The morning light wash is
+  gone from the plate headers and the live call header.
+- The CallLine replaces the orb: 48 half hour bars on the front desk,
+  a live wave on the call screen that settles when the call ends.
+- The CallLineFilm replaces the DeskOrb film: a vanilla scroll film
+  with a rider dot and three steps, same copy, readable at rest.
+- Corners move from 16/12/8 to 18/12/10. Buttons and nav items are
+  10px controls, not pills.
+- The day plate and ledger keep their split, and the divider between
+  them is the plate tint itself, no side border.
+- GSAP and Three.js are gone from the frontend. The bundle drops
+  from about 656 kB to about 251 kB.
+- Impeccable found a side tab divider and low contrast resting film
+  steps; both were fixed. The cream page background finding is
+  waived: the warm paper is a deliberate choice for this project,
+  recorded here and in the ledger, not a reflex default. The live
+  call column finding is waived: at a 1440 by 1000 viewport both
+  columns fit, 44 percent and 67 percent, and the 151 percent
+  reading came from the scanner resizing the viewport to 443px tall.

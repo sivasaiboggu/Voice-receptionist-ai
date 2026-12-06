@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CalendarDays, ChevronRight, Headphones } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, type Appt, type Call, type Stats } from '../lib/api'
@@ -6,9 +6,8 @@ import { callDate, clockTime, dateKey, formatDate, formatNumber, recordLabel, tz
 import { EmptyState, LoadError, LoadingRows, PageHeading, SectionHeading } from '../components/Desk'
 import { useDesk } from '../components/Layout'
 import { Badge } from '../components/ui/badge'
-import MorningLines from '../components/MorningLines'
-
-const DeskOrb = lazy(() => import('../components/DeskOrb'))
+import CallLine from '../components/CallLine'
+import CallLineFilm from '../components/CallLineFilm'
 
 type OverviewData = { calls: Call[]; stats: Stats; appointments: Appt[] }
 
@@ -94,43 +93,24 @@ export default function Overview() {
     <>
       {heading}
       <div className="overview-grid">
-        <section className="ruled-section schedule-section">
-          <div className="morning-band">
-            <MorningLines />
+        <section className="ruled-section schedule-section" aria-labelledby="day-plate-date">
+          <div className="line-strip">
+            <p className="line-caption">The line today</p>
+            <CallLine
+              mode="day"
+              times={todayAppointments.map((booking) => booking.slot.slice(11, 16))}
+              next={next?.slot.slice(11, 16)}
+              label={todayAppointments.length ? `${formatNumber(todayAppointments.length)} booking${todayAppointments.length === 1 ? '' : 's'} on the line today` : 'No bookings on the line today'}
+            />
+          </div>
+          <div className="schedule-body">
+          <div className="day-plate">
             <div className="band-copy">
               <p className="ledger-kicker">Today's appointments</p>
-              <h2 className="ledger-date"><span className="ledger-weekday">{formatDate(now, { weekday: 'long' }, zone)}</span>{formatDate(now, { day: 'numeric', month: 'long' }, zone)}</h2>
+              <h2 className="ledger-date" id="day-plate-date"><span className="ledger-weekday">{formatDate(now, { weekday: 'long' }, zone)}</span>{formatDate(now, { day: 'numeric', month: 'long' }, zone)}</h2>
               <p className="band-meta"><span>{formatNumber(todayAppointments.length)} booked</span><span>{zone ? tzAbbreviation(zone) : 'Clinic local time'}</span></p>
               <Link className="desk-button ledger-link" to="/appointments"><CalendarDays size={16} aria-hidden="true" />View appointments</Link>
             </div>
-            <svg className="desk-sprig" viewBox="0 0 120 96" aria-hidden="true">
-              <defs>
-                <g id="cosmos">
-                  <g fill="var(--bloom)">
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(45)" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(90)" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(135)" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(180)" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(225)" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(270)" />
-                    <ellipse cx="0" cy="-10" rx="5" ry="10" transform="rotate(315)" />
-                  </g>
-                  <circle r="4" fill="var(--warning)" />
-                </g>
-              </defs>
-              <path d="M56 96 C54 72 44 54 34 40" fill="none" stroke="var(--leaf)" strokeWidth="2" />
-              <path d="M62 96 C64 68 72 48 82 36" fill="none" stroke="var(--leaf)" strokeWidth="2" />
-              <path d="M60 96 C62 78 76 66 96 58" fill="none" stroke="var(--leaf)" strokeWidth="2" />
-              <path d="M58 96 C56 82 42 74 28 66" fill="none" stroke="var(--leaf)" strokeWidth="2" />
-              <ellipse cx="46" cy="70" rx="9" ry="4" fill="var(--leaf)" transform="rotate(-32 46 70)" />
-              <ellipse cx="76" cy="72" rx="9" ry="4" fill="var(--leaf)" transform="rotate(28 76 72)" />
-              <ellipse cx="40" cy="80" rx="8" ry="4" fill="var(--leaf)" transform="rotate(-18 40 80)" />
-              <use href="#cosmos" transform="translate(32 28) scale(0.9)" />
-              <use href="#cosmos" transform="translate(82 24)" />
-              <use href="#cosmos" transform="translate(98 48) scale(0.75)" />
-              <use href="#cosmos" transform="translate(24 56) scale(0.65)" />
-            </svg>
           </div>
           <div className="day-ledger">
           {todayAppointments.length ? (
@@ -145,6 +125,7 @@ export default function Overview() {
               ))}
             </ul>
           ) : <EmptyState title="Nothing booked today" description="New bookings for today will appear here." />}
+          </div>
           </div>
         </section>
 
@@ -196,9 +177,7 @@ export default function Overview() {
           <ShareList calls={calls} field="sentiment" />
         </section>
       </div>
-      <Suspense fallback={<section className="orb-section" aria-labelledby="orb-heading"><h2 id="orb-heading">How a call becomes a booking</h2><p className="muted reading">The morning sun loads here.</p></section>}>
-        <DeskOrb />
-      </Suspense>
+      <CallLineFilm />
     </>
   )
 }

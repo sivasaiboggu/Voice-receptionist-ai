@@ -3,6 +3,7 @@ import { AudioLines, Check, Copy, MessageSquare, PhoneOff, Play, Send } from 'lu
 import * as z from 'zod/mini'
 import { ActionLink, EmptyState, PageHeading, SectionHeading } from '../components/Desk'
 import { useDesk } from '../components/Layout'
+import CallLine from '../components/CallLine'
 import { Transcript, type Turn } from '../components/Transcript'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
@@ -311,11 +312,14 @@ export default function LiveCall() {
         <div className="live-conversation">
           <section className="desk-sheet" aria-labelledby="conversation">
             <header className="live-heading">
+              <div className="live-heading-row">
               <div className="line-identity"><div className={`line-signal${typing ? ' signal-active' : ''}`} aria-hidden="true"><AudioLines size={22} /></div><div><h2 id="conversation">Conversation</h2><p>Practice number <span className="data-text">{CALLER}</span></p></div></div>
               <div className="live-state" role="status">
                 <Badge tone={phase === 'running' ? 'success' : 'default'}>{status}</Badge>
                 {(active || result) && <span className="data-text" aria-label="Elapsed time" aria-live="off">{elapsedLabel(elapsed)}</span>}
               </div>
+              </div>
+              <CallLine mode="live" live={phase === 'running' || typing} tall label={phase === 'running' ? 'A call is on the line' : result ? 'The call has ended and the line is quiet' : 'The line is quiet'} />
             </header>
 
             <div ref={transcript} className="live-transcript" role="log" aria-label="Conversation turns" tabIndex={messages.length ? 0 : undefined}>
